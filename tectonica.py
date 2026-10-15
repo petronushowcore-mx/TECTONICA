@@ -1,4 +1,4 @@
-"""Run pinned XIV/XV, Identity, PoA, recomposition, Severance, Person, common-control and Double Fibre connections."""
+"""Run pinned XIV/XV, Identity, PoA, recomposition, Severance, Person, common-control, Double Fibre and NCNC connections."""
 import argparse
 import os
 from pathlib import Path
@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parent
-LAYERS = ("XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleFibre")
+LAYERS = ("XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleFibre", "NCNC")
 
 
 class Refusal(Exception):
@@ -79,6 +79,9 @@ def checked_layers(root):
         raise Refusal("SOURCE_MISSING: ProbeVI/harness/probe_vi.py")
     if not (selected["DoubleFibre"][0] / "harness/double_fibre_audit.py").is_file():
         raise Refusal("SOURCE_MISSING: DoubleFibre/harness/double_fibre_audit.py")
+    for source in ("core.py", "access.py", "control.py", "scenarios.py"):
+        if not (selected["NCNC"][0] / "harness/ncnc" / source).is_file():
+            raise Refusal("SOURCE_MISSING: NCNC/" + source)
     return selected
 
 
@@ -104,6 +107,7 @@ def main(argv=None):
             command + [str(ROOT / "person_stitch.py")],
             command + [str(ROOT / "common_control_stitch.py")],
             command + [str(ROOT / "double_fibre_stitch.py")],
+            command + [str(ROOT / "ncnc_stitch.py")],
         ]
         environment = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
         for child in commands:

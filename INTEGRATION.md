@@ -1,8 +1,8 @@
-# Identity schedules and observations across seven layers
+# Identity schedules and observations across eight source bindings
 
 ## Scope and limits
 
-This local candidate has seven source bindings: six external repositories
+This release has eight source bindings: seven external repositories
 and the ordinary MIT companion tree `layers/ProbeVI`, pinned by the TECTONICA
 root commit. It combines exact finite graph examples with three fixed
 controlled source fixtures. Their common-control target concerns all continuous
@@ -56,6 +56,12 @@ whole survival and first crossing are separate reports. Final and whole
 survival are equivalent within these assumptions. The supplied integer spans
 are auxiliary coordinates, not physical duration; moral status and whole-system
 identity are not established.
+
+NCNC adds a separate contextual-assurance catalogue and same-horizon wear
+comparison. Its native history, seal and horizon types are not a conversion
+of the accounting graph into a native plant. Fresh counterfactual seals are
+new declarations. Factorisation is not privacy; Python mediation is not host
+nonbypassability or a universal identity guarantee.
 
 ## Objects and correspondence
 
@@ -343,7 +349,7 @@ identity.
 
 ## Individual Viability Does Not Compose
 
-**Local candidate: MIT companion included in `layers/ProbeVI`, pinned by the TECTONICA root commit.**
+**MIT companion included in `layers/ProbeVI`, pinned by the TECTONICA root commit.**
 
 *Individual Viability Does Not Compose* supplies three fixed controlled fixtures: the
 canonical actuator at x_star, that actuator at x3=0, and the aligned actuator
@@ -379,13 +385,20 @@ evidence or a general theorem about arbitrary plants. The finite catalogue
 and these projections are TECTONICA's construction, not a claim imported from
 *Individual Viability Does Not Compose*. No accounting-graph-to-controlled-plant mapping is introduced.
 
-This candidate includes the MIT companion at `layers/ProbeVI/harness/probe_vi.py`.
+This release includes the MIT companion at `layers/ProbeVI/harness/probe_vi.py`.
 Its source is an ordinary tracked tree pinned by the TECTONICA root commit,
-with six other dependencies pinned by external gitlinks.
+with seven other dependencies pinned by external gitlinks.
 `common_control_stitch.py` is the seventh sequential launcher child. A proved
 canonical obstruction is a successful scientific result and returns zero
 alongside the two positive witnesses. Source refusal or an unestablished
 catalogue entry stops the child.
+
+`python -B break_common_control_stitch.py` runs ten copied mutations and two
+controls against the common-control connection, each in its own interpreter,
+normally and with `-O`, after a clean baseline in each mode. Each mutation
+requires its own named check to fail first; the renaming control must keep all
+nine checks and the reach control must reach the changed line. The runner
+refuses unless all 26 runs execute. Pinned files are never changed.
 
 ## The Double Fibre of Verification
 
@@ -412,18 +425,53 @@ separate outputs, with no physical enforcement, viability or whole-system
 identity preservation claim. Insufficient observation is a valid scientific
 result, not a failed child.
 
+## NCNC contextual assurance
+
+ncnc_stitch.py is the ninth launcher child. It loads core.py, access.py,
+control.py and scenarios.py from the selected NCNC commit through the existing
+captured-commit byte reader. The complete finite calculation runs inside
+ncnc_adapter.bound_package. All four buffers are checked before the temporary
+package is created; only its own module objects are removed on exit.
+
+The robust-branching fixture follows one authenticated recurrence step. Its
+two roots have time/remaining horizon (0,2) and (1,1). Each case identifier
+includes the assurance digest. Each record indexes a singleton PoA Seam
+history: zero defect, synthetic catalogue endpoints and the admitted flag
+supply an index only. The target reads native assurance action support.
+Retaining the assurance digest gives admit/reject for action b; retaining only
+the scenario label gives insufficient observation on its mixed attained fibre.
+These statements concern this two-root catalogue and these observations.
+
+A separate wear fixture executes a genuine recurrence step, ending at load 2
+and residual horizon 0. The comparison creates two new declarations at horizon
+1, changing only the accumulated load from 2 to 0. Their action supports are
+empty and (step,), respectively. Their new seals do not preserve the original
+seal's support. This is a finite intervention, not a theorem about every plant.
+
+The child prints seven named predicates, its JSON result, both dependency
+commits, four native source hashes and the PoA source hash. It writes no result
+file into the source tree. A failed scientific predicate returns 1. A declared
+refusal that stops the run prints NCNC: REFUSED and returns 2; it comes from the
+sources, from the fixture or, during the calculation, from the native NCNC
+engine. Factorisation is not a privacy certificate, and Python module ownership
+is not host enforcement or universal identity.
+
 ## Execution and evidence
 
-`python -B tectonica.py` first validates six external dependency gitlinks
+`python -B tectonica.py` first validates seven external dependency gitlinks
 against HEAD and their clean checkouts, plus the ordinary `layers/ProbeVI` tree
-in the root commit and its scoped clean checkout, then runs eight children: `pinned_sources.py`
+in the root commit and its scoped clean checkout, then runs nine children: `pinned_sources.py`
 executes the existing XIV/XV construction and its controls, followed by
 `identity_stitch.py`, `poa_stitch.py`, `recomposition_stitch.py`,
-`severance_stitch.py --teeth`, `person_stitch.py`, `common_control_stitch.py` and `double_fibre_stitch.py`. The fourth child executes its 16 checks before
+`severance_stitch.py --teeth`, person_stitch.py, common_control_stitch.py, double_fibre_stitch.py and
+ncnc_stitch.py. The fourth child executes its 16 checks before
 printing its report; the fifth runs eleven finite Severance checks; the sixth
 runs eight Person connection checks before reporting selected-route budgets.
-These children also refuse when the number of checks actually executed differs
-from the declared count. A standalone `python -B severance_stitch.py` prints the
+These three children also refuse when the number of checks actually executed
+differs from the declared count. The ninth runs seven finite NCNC predicates
+inside the bound native package and prints its results without writing into the
+dependency trees; a failed predicate, or an executed count other than seven,
+returns 1. A standalone `python -B severance_stitch.py` prints the
 finite profiles.
 The first failed child stops the launch and its nonzero status is returned.
 `--check-only` checks dependency pins, cleanliness and required entry files;
@@ -449,7 +497,7 @@ promised objects are refused without retrieval. These checks bind dependency
 inputs to selected commits; they do not provide process
 isolation against an actor controlling the trusted runtime.
 
-`python -B -m unittest -v test_tectonica test_pinned_sources test_identity_stitch test_poa_stitch test_recomposition_stitch test_person_stitch test_common_control_stitch test_double_fibre_stitch`
+`python -B -m unittest -v test_tectonica test_pinned_sources test_identity_stitch test_poa_stitch test_recomposition_stitch test_person_stitch test_common_control_stitch test_double_fibre_stitch test_ncnc_stitch`
 runs launch fixtures, temporary Git source-binding fixtures and checks with
 the actual pinned dependencies. Source-binding checks cover changed buffers,
 captured commits, line endings, module reuse, failed imports and refusal of a
@@ -521,13 +569,16 @@ covers all eight connection checks; run it with `python -B` and separately with
 
 - [The Double Fibre of Verification](https://doi.org/10.17605/OSF.IO/Z9E5N): section 2, Theorem 3.2 and Proposition 3.4, specialised to declared PoA27 worlds; `harness/double_fibre_audit.py` at the immutable dependency commit.
 
+- [NCNC](https://doi.org/10.17605/OSF.IO/NC9WH): native core.py, access.py,
+  control.py and scenarios.py at f93e44c162c8143c5c45fb7c558784ce6f5ff7a5.
+  The two-root PoA catalogue is the local connection of the formal/bridge pair.
+
 The deposited scientific files and previous release tags are preserved.
 
 Double Fibre has a public source pin in the recorded gitlink specification.
-Probe VI's included MIT source tree is bound to the root commit. The local
-candidate can therefore be installed with six external submodules and its
-included source; it still requires an actual installed launcher run for release
-verification.
+Probe VI's included MIT source tree is bound to the root commit. This
+release can therefore be installed with seven external submodules and its
+included source.
 
 `test_double_fibre_stitch.py` loads installed dependencies through the production
 adapter and runs eight named predicates with independent finite-fibre oracles.

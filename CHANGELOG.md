@@ -6,6 +6,44 @@ executes. The last number grows with every release while that count stays the
 same, including releases that move a pinned commit, and starts again at `01`
 when the count changes.
 
+## v00.09.01
+
+- The NCNC formal/bridge pair is added as one work under its shared DOI,
+  10.17605/OSF.IO/NC9WH. The gitlink `layers/NCNC` is the eighth source
+  binding; it pins the pair's shared executable companion at
+  `f93e44c162c8143c5c45fb7c558784ce6f5ff7a5`.
+- `ncnc_adapter.py` loads the four pinned NCNC modules from verified source
+  bytes as one bound package. `ncnc_stitch.py` runs as the ninth launcher
+  child and checks seven named predicates of one contextual-assurance
+  connection on a finite PoA catalogue: authenticated recurrence and
+  wear-dependent viability.
+- The composition connects nine published works through eight source bindings
+  and nine launcher children.
+- The README separates each source work from the Spectrum layer it supplies.
+  The animation and the static diagram add an NCNC contextual-assurance panel
+  and keep every earlier panel.
+- NCNC tests cover the bound package and its provenance, refusal before the
+  catalogue, a refusal raised by the native engine, and cleanup after an
+  exception or a failed result. The launcher tests include the eighth binding
+  and the ninth child, and accept every `-O` level the launcher forwards. The
+  Identity and PoA integration tests expect NCNC among the selected commits.
+- README and INTEGRATION describe `break_common_control_stitch.py`, which
+  v00.07.01 shipped without a description.
+
+## v00.07.01
+
+This entry was added with v00.09.01; v00.07.01 was published without one.
+
+- Individual Viability Does Not Compose (Probe VI) is included as an MIT
+  companion in the ordinary tracked tree `layers/ProbeVI`, pinned by the root
+  commit. The Double Fibre of Verification is added as a pinned repository.
+- `common_control_stitch.py` compares three fixed controlled fixtures through
+  PoA observation fibres; `double_fibre_stitch.py` evaluates declared history
+  and criterion worlds. They run as the seventh and eighth launcher children.
+- That composition connects eight published works through seven source
+  bindings and eight launcher children. Its middle number, `07`, is one less
+  than that count.
+
 ## v00.06.01
 
 - The Person Is Not a Sum is added as a fifth pinned repository.

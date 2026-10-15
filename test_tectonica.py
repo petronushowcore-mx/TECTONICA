@@ -58,7 +58,7 @@ class LaunchTests(unittest.TestCase):
         self.root_commit = "3" * 40
         self.responses = {(self.root, ("rev-parse", "--show-toplevel")): str(self.root),
                           (self.root, ("rev-parse", "HEAD")): self.root_commit}
-        for name, revision in [("XIV", "a" * 40), ("XV", "b" * 40), ("Identity", "d" * 40), ("PoA", "e" * 40), ("Person", "f" * 40), ("ProbeVI", "1" * 40), ("DoubleFibre", "2" * 40)]:
+        for name, revision in [("XIV", "a" * 40), ("XV", "b" * 40), ("Identity", "d" * 40), ("PoA", "e" * 40), ("Person", "f" * 40), ("ProbeVI", "1" * 40), ("DoubleFibre", "2" * 40), ("NCNC", "4" * 40)]:
             directory = self.root / "layers" / name
             directory.mkdir(parents=True)
             kind = "040000 tree " if name == "ProbeVI" else "160000 commit "
@@ -87,6 +87,10 @@ class LaunchTests(unittest.TestCase):
         df_harness = self.root / "layers/DoubleFibre/harness"
         df_harness.mkdir()
         (df_harness / "double_fibre_audit.py").write_text("# presence fixture\n", encoding="utf-8")
+        native = self.root / "layers/NCNC/harness/ncnc"
+        native.mkdir(parents=True)
+        for source in ("core.py", "access.py", "control.py", "scenarios.py"):
+            (native / source).write_text("# presence fixture\n", encoding="utf-8")
         self.fixture = patch.object(app, "git", side_effect=lambda root, *args: self.responses[(Path(root), args)])
         self.fixture.start()
         self.addCleanup(self.fixture.stop)
@@ -102,11 +106,13 @@ class LaunchTests(unittest.TestCase):
             self.fail(marker + ": invalid dependency accepted")
 
     def test_00_honest(self):
+        self.assertEqual(tuple(app.LAYERS), ("XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleFibre", "NCNC"),
+                         "T_ALL_LAYERS: source population contract")
         try:
             selected = app.checked_layers(self.root)
         except app.Refusal as exc:
             self.fail("T_HONEST: " + str(exc))
-        self.assertEqual(set(selected), {"XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleFibre"}, "T_ALL_LAYERS: seven bindings required")
+        self.assertEqual(set(selected), {"XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleFibre", "NCNC"}, "T_SELECTED_POPULATION: eight bindings required")
         self.assertEqual(selected["ProbeVI"], (self.root / "layers/ProbeVI", self.root_commit),
                          "T_PROBE_ROOT_COMMIT: source uses root commit, not tree object")
 
@@ -115,7 +121,7 @@ class LaunchTests(unittest.TestCase):
         self.refusal("PROJECT_ROOT_REQUIRED", "T_PROJECT")
 
     def test_pin_records(self):
-        for name in ["XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleFibre"]:
+        for name in ["XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleFibre", "NCNC"]:
             key = (self.root, ("ls-tree", "HEAD", "--", "layers/" + name))
             original = self.responses[key]
             kind = "040000 tree" if name == "ProbeVI" else "160000 commit"
@@ -128,7 +134,7 @@ class LaunchTests(unittest.TestCase):
             self.responses[key] = original
 
     def test_01_revision(self):
-        for name in ["XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleFibre"]:
+        for name in ["XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleFibre", "NCNC"]:
             key = (self.root / "layers" / name, ("rev-parse", "HEAD"))
             original = self.responses[key]
             self.responses[key] = "c" * 40
@@ -136,7 +142,7 @@ class LaunchTests(unittest.TestCase):
             self.responses[key] = original
 
     def test_dependency_root(self):
-        for name in ["XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleFibre"]:
+        for name in ["XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleFibre", "NCNC"]:
             key = (self.root / "layers" / name, ("rev-parse", "--show-toplevel"))
             original = self.responses[key]
             self.responses[key] = str(self.root / "layers/ProbeVI") if name == "ProbeVI" else str(self.root)
@@ -144,7 +150,7 @@ class LaunchTests(unittest.TestCase):
             self.responses[key] = original
 
     def test_dirty(self):
-        for name in ["XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleFibre"]:
+        for name in ["XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleFibre", "NCNC"]:
             repository = self.root if name == "ProbeVI" else self.root / "layers" / name
             scope = ("--", "layers/ProbeVI") if name == "ProbeVI" else ()
             key = (repository, ("status", "--porcelain=v1", "--untracked-files=all", "--ignored") + scope)
@@ -154,7 +160,7 @@ class LaunchTests(unittest.TestCase):
             self.responses[key] = ""
 
     def test_hidden_flags(self):
-        for name in ["XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleFibre"]:
+        for name in ["XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleFibre", "NCNC"]:
             repository = self.root if name == "ProbeVI" else self.root / "layers" / name
             scope = ("--", "layers/ProbeVI") if name == "ProbeVI" else ()
             key = (repository, ("ls-files", "-v", "-z") + scope)
@@ -213,6 +219,33 @@ class LaunchTests(unittest.TestCase):
         path.unlink()
         self.refusal("SOURCE_MISSING: DoubleFibre/harness/double_fibre_audit.py", "T_DF_SOURCE")
 
+    def test_ncnc_sources(self):
+        for source in ("core.py", "access.py", "control.py", "scenarios.py"):
+            with self.subTest(source=source):
+                path = self.root / "layers/NCNC/harness/ncnc" / source
+                body = path.read_bytes()
+                self.assertTrue(path.is_file(), "T_NCNC_EXISTENCE_CONTROL")
+                path.unlink()
+                try:
+                    self.refusal("SOURCE_MISSING: NCNC/" + source, "T_NCNC_SOURCE")
+                finally:
+                    path.write_bytes(body)
+
+    def test_ncnc_launch(self):
+        with patch.object(app, "ROOT", self.root), patch.object(app.subprocess, "run") as run:
+            run.side_effect = [subprocess.CompletedProcess([], 0)] * 8 + [subprocess.CompletedProcess([], 29)]
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                self.assertEqual(app.main([]), 29, "T_NCNC_CHILD_STATUS")
+            self.assertEqual(run.call_count, 9, "T_NCNC_RUN")
+            child = run.call_args_list[8]
+            self.assertEqual(child.args[0][-1], str(self.root / "ncnc_stitch.py"), "T_NCNC_COMMAND")
+            self.assertEqual(child.args[0][0], app.sys.executable, "T_NCNC_PYTHON")
+            self.assertIn("-B", child.args[0], "T_NCNC_BYTECODE")
+            expected = [] if not app.sys.flags.optimize else ["-" + "O" * app.sys.flags.optimize]
+            self.assertEqual([a for a in child.args[0] if a.startswith("-O") and set(a[1:]) == {"O"}], expected, "T_NCNC_OPTIMIZATION")
+            self.assertEqual(child.kwargs["cwd"], self.root, "T_NCNC_CWD")
+            self.assertEqual(child.kwargs["env"]["PYTHONDONTWRITEBYTECODE"], "1", "T_NCNC_ENV")
+
     def test_double_fibre_launch(self):
         with patch.object(app, "ROOT", self.root), patch.object(app.subprocess, "run") as run:
             run.side_effect = [subprocess.CompletedProcess([], 0)] * 7 + [subprocess.CompletedProcess([], 23)]
@@ -224,7 +257,7 @@ class LaunchTests(unittest.TestCase):
             self.assertEqual(child.args[0][0], app.sys.executable, "T_DF_PYTHON")
             self.assertIn("-B", child.args[0], "T_DF_BYTECODE")
             expected = [] if not app.sys.flags.optimize else ["-" + "O" * app.sys.flags.optimize]
-            self.assertEqual([a for a in child.args[0] if a in ("-O", "-OO")], expected, "T_DF_OPTIMIZATION")
+            self.assertEqual([a for a in child.args[0] if a.startswith("-O") and set(a[1:]) == {"O"}], expected, "T_DF_OPTIMIZATION")
             self.assertEqual(child.kwargs["cwd"], self.root, "T_DF_CWD")
             self.assertEqual(child.kwargs["env"]["PYTHONDONTWRITEBYTECODE"], "1", "T_DF_ENV")
 
@@ -243,7 +276,7 @@ class LaunchTests(unittest.TestCase):
                 command = call.args[0]
                 self.assertIn("-B", command, "T_BYTECODE")
                 expected = [] if not app.sys.flags.optimize else ["-" + "O" * app.sys.flags.optimize]
-                self.assertEqual([arg for arg in command if arg in ("-O", "-OO")], expected, "T_OPTIMIZATION")
+                self.assertEqual([arg for arg in command if arg.startswith("-O") and set(arg[1:]) == {"O"}], expected, "T_OPTIMIZATION")
                 self.assertEqual(call.kwargs["env"]["PYTHONDONTWRITEBYTECODE"], "1", "T_BYTECODE_ENV")
             run.reset_mock(side_effect=True)
             run.return_value = subprocess.CompletedProcess([], 7)
@@ -259,7 +292,7 @@ class LaunchTests(unittest.TestCase):
             third = run.call_args_list[2]
             self.assertEqual(third.args[0][-1], str(self.root / "poa_stitch.py"), "T_POA_COMMAND")
             self.assertIn("-B", third.args[0], "T_POA_BYTECODE")
-            self.assertEqual([arg for arg in third.args[0] if arg in ("-O", "-OO")], expected, "T_POA_OPTIMIZATION")
+            self.assertEqual([arg for arg in third.args[0] if arg.startswith("-O") and set(arg[1:]) == {"O"}], expected, "T_POA_OPTIMIZATION")
             self.assertEqual(third.kwargs["env"]["PYTHONDONTWRITEBYTECODE"], "1", "T_POA_BYTECODE_ENV")
             run.reset_mock()
             run.side_effect = [subprocess.CompletedProcess([], 0)] * 3 + [subprocess.CompletedProcess([], 11)]
@@ -269,19 +302,19 @@ class LaunchTests(unittest.TestCase):
             fourth = run.call_args_list[3]
             self.assertEqual(fourth.args[0][-1], str(self.root / "recomposition_stitch.py"), "T_RECOMPOSITION_COMMAND")
             self.assertIn("-B", fourth.args[0], "T_RECOMPOSITION_BYTECODE")
-            self.assertEqual([arg for arg in fourth.args[0] if arg in ("-O", "-OO")], expected, "T_RECOMPOSITION_OPTIMIZATION")
+            self.assertEqual([arg for arg in fourth.args[0] if arg.startswith("-O") and set(arg[1:]) == {"O"}], expected, "T_RECOMPOSITION_OPTIMIZATION")
             self.assertEqual(fourth.kwargs["env"]["PYTHONDONTWRITEBYTECODE"], "1", "T_RECOMPOSITION_BYTECODE_ENV")
             run.reset_mock()
-            run.side_effect = [subprocess.CompletedProcess([], 0)] * 8
+            run.side_effect = [subprocess.CompletedProcess([], 0)] * 9
             with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
                 self.assertEqual(app.main([]), 0, "T_ALL_CHILDREN_PASS")
-            self.assertEqual(run.call_count, 8, "T_ALL_CHILDREN_RUN")
+            self.assertEqual(run.call_count, 9, "T_ALL_CHILDREN_RUN")
             fifth = run.call_args_list[4]
             self.assertEqual(fifth.args[0][-2:],
                              [str(self.root / "severance_stitch.py"), "--teeth"], "T_SEVERANCE_COMMAND")
             self.assertEqual(fifth.args[0][0], app.sys.executable, "T_SEVERANCE_PYTHON")
             self.assertIn("-B", fifth.args[0], "T_SEVERANCE_BYTECODE")
-            self.assertEqual([arg for arg in fifth.args[0] if arg in ("-O", "-OO")],
+            self.assertEqual([arg for arg in fifth.args[0] if arg.startswith("-O") and set(arg[1:]) == {"O"}],
                              expected, "T_SEVERANCE_OPTIMIZATION")
             self.assertEqual(fifth.kwargs["cwd"], self.root, "T_SEVERANCE_CWD")
             self.assertEqual(fifth.kwargs["env"]["PYTHONDONTWRITEBYTECODE"], "1",
@@ -300,7 +333,7 @@ class LaunchTests(unittest.TestCase):
             self.assertEqual(sixth.args[0][-1], str(self.root / "person_stitch.py"), "T_PERSON_COMMAND")
             self.assertEqual(sixth.args[0][0], app.sys.executable, "T_PERSON_PYTHON")
             self.assertIn("-B", sixth.args[0], "T_PERSON_BYTECODE")
-            self.assertEqual([arg for arg in sixth.args[0] if arg in ("-O", "-OO")], expected, "T_PERSON_OPTIMIZATION")
+            self.assertEqual([arg for arg in sixth.args[0] if arg.startswith("-O") and set(arg[1:]) == {"O"}], expected, "T_PERSON_OPTIMIZATION")
             self.assertEqual(sixth.kwargs["cwd"], self.root, "T_PERSON_CWD")
             self.assertEqual(sixth.kwargs["env"]["PYTHONDONTWRITEBYTECODE"], "1", "T_PERSON_BYTECODE_ENV")
             run.reset_mock()
@@ -311,10 +344,10 @@ class LaunchTests(unittest.TestCase):
             seventh = run.call_args_list[6]
             self.assertEqual(seventh.args[0][-1], str(self.root / "common_control_stitch.py"), "T_COMMON_CONTROL_COMMAND")
             self.assertIn("-B", seventh.args[0], "T_COMMON_CONTROL_BYTECODE")
-            self.assertEqual([arg for arg in seventh.args[0] if arg in ("-O", "-OO")], expected, "T_COMMON_CONTROL_OPTIMIZATION")
+            self.assertEqual([arg for arg in seventh.args[0] if arg.startswith("-O") and set(arg[1:]) == {"O"}], expected, "T_COMMON_CONTROL_OPTIMIZATION")
             self.assertEqual(seventh.kwargs["cwd"], self.root, "T_COMMON_CONTROL_CWD")
             self.assertEqual(seventh.kwargs["env"]["PYTHONDONTWRITEBYTECODE"], "1", "T_COMMON_CONTROL_BYTECODE_ENV")
-            for name in ("XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleFibre"):
+            for name in ("XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleFibre", "NCNC"):
                 run.reset_mock()
                 key = (self.root / "layers" / name, ("rev-parse", "HEAD"))
                 original = self.responses[key]

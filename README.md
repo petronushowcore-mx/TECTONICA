@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/layers.gif" alt="Moving XIV and XV planes with a transverse identity witness η, PoA observation, Common-Control Compatibility and Double Fibre panels, finite recomposition and Severance, and ordered Person budgets" width="980">
+  <img src="assets/layers.gif" alt="Moving XIV and XV planes with a transverse identity witness η, PoA observation, Common-Control Compatibility and Double Fibre panels, finite recomposition and Severance, ordered Person budgets and NCNC contextual assurance" width="980">
 </p>
 
 <p align="center">
@@ -31,17 +31,23 @@ compatibility, and inspect verification relative to declared criteria.
 | **Physics of Abstraction** | Whether a declared observation determines the chosen target on its attained fibres. |
 | **Finite recomposition** | Cut, fold and typed replacement on a declared accounting route, retaining its ordered windows. |
 | **Severance** | Capacity hiding and directed-edge deletion, with separate functional and observational outputs. |
-| **Individual Viability Does Not Compose** | Local candidate: three fixed controlled fixtures and a finite observation catalogue. |
+| **Individual Viability Does Not Compose** | Three fixed controlled fixtures and a finite observation catalogue. |
 | **The Double Fibre of Verification** | Declared PoA27 worlds, criterion-relative targets and visible-fibre decisions. |
+| **NCNC** | Context-bound assurance, authenticated recurrence and a same-horizon wear intervention on a finite PoA catalogue. |
 | **Person** | Exact ordered prefix budgets, final and whole survival, and the first crossing. |
 
-The animation is a construction schematic. Identity's violet **η** travels
-across the two substrate planes; PoA receives a separate observation channel.
-The lower panels show Common-Control Compatibility on three fixed fixtures,
-Double Fibre on declared PoA27 worlds, and finite recomposition and Severance.
-Person follows the retained ordered windows. *Nothing Is Solid, Part VIII* is the conceptual
-companion to Severance in their [shared publication](https://doi.org/10.17605/OSF.IO/5VJMR).
-It contributes no additional executable layer here.
+The animation is a moving construction schematic. Identity's violet **η**
+travels across the two substrate planes; PoA receives a separate observation
+channel. The lower panels show Probe VI's Common-Control Compatibility on three
+fixed fixtures, Double Fibre on declared PoA27 worlds, finite recomposition and
+Severance, and Person following the retained ordered windows. The NCNC panel
+shows its one contextual-assurance connection: authenticated recurrence and
+wear-dependent viability, checked against history, horizon and time on a finite
+PoA catalogue. The panels show selected connections, not a fixed number of
+levels in TECTONICA or an inventory of the wider corpus.
+*Nothing Is Solid, Part VIII* is the conceptual companion to Severance in
+their [shared publication](https://doi.org/10.17605/OSF.IO/5VJMR). It adds
+no executable connection here.
 
 ## Scope and limits
 
@@ -68,19 +74,24 @@ it does not change that final survival verdict. Positive integer spans locate
 declared window ends and establish no physical duration. Moral status and
 whole-system identity are outside this finite budget connection.
 
-The *Individual Viability Does Not Compose* candidate evaluates exactly three
+The *Individual Viability Does Not Compose* connection evaluates exactly three
 controlled source fixtures.
 The canonical obstruction covers every admissible measurable control on continuous
 t>=0; the two positive cases have stationary witnesses. Its finite observation
 catalogue is separate from the graph schedule and its integer coordinates.
 The MIT source companion is included in this repository and captured by its
-root commit; this local candidate is prepared for release verification.
+root commit.
 
 Double Fibre uses the fixed PoA27 model with its existing projections. Its
 singleton baseline and separately declared two-criterion comparison concern
 known binary readouts; neither identifies an unknown physical policy. The
 refinement (V,Q) is informational and supplies no physical enforcement,
 viability or whole-system identity guarantee.
+
+NCNC adds a separate finite assurance catalogue. Its history, horizon, time
+and seal context stay bound together. The wear comparison uses newly declared
+seals at a common horizon; informational sufficiency establishes no privacy
+certificate or host enforcement.
 
 <details>
 <summary><strong>Read the exact conditions of each connection</strong></summary>
@@ -140,25 +151,35 @@ establish moral status or whole-system identity.
 
 ## Layers
 
-| Layer | Responsibility |
-|---|---|
-| [ONTOΣ XIV](https://github.com/petronushowcore-mx/NC2.5-ONTOSigma-XIV-Cross-Layer-Forgetful-Separation-corpus) | Finite substrates, admissibility, IE and robustness. |
-| [ONTOΣ XV](https://github.com/petronushowcore-mx/NC2.5-ONTOSigma-XV-Spin-Channel-and-Nestability-corpus) | Nestability, graph cohomology and transport. |
-| [Identity Does Not Drift](https://github.com/petronushowcore-mx/Identity-Does-Not-Drift) | Channel schedules, exact witness transport and an independently replayed finite certificate. |
-| [The Physics of Abstraction](https://github.com/petronushowcore-mx/physics-of-abstraction) | Factorisation through observations and three-valued decisions on attained observation fibres. |
-| [Severance Defect and the Binding Functional](https://doi.org/10.17605/OSF.IO/5VJMR) | Finite capacity hiding and directed-edge deletion through the local Severance adapter. |
-| [The Person Is Not a Sum](https://github.com/petronushowcore-mx/NC25-Person-Is-Not-a-Sum) | Exact finite budgets and first crossing on selected ordered window traces. |
-| [Individual Viability Does Not Compose](https://doi.org/10.17605/OSF.IO/WFBX6) | MIT companion included in this repository: three fixed controlled fixtures and a finite observation catalogue, pinned by the root commit. |
-| [The Double Fibre of Verification](https://github.com/petronushowcore-mx/The-Double-Fibre-of-Verification) | Declared history and criterion worlds, factorisation through retained-D observations and informational refinement. |
-| [Ledger (NC25OL)](https://github.com/petronushowcore-mx/NC25OL) — external module | Associates finite XIV/XV observations with a declared registry record and demonstrates permit-gated local release of their source bundle. |
-| TECTONICA | Selects exact dependency commits, checks the schedule-to-substrate correspondence, audits declared observations of finite switch histories and builds finite recomposition and Severance examples on the pinned accounting carrier, interprets selected ordered routes through Person’s finite budget API, compares three controlled fixtures through PoA observation fibres, and evaluates Double Fibre on declared history-and-criterion worlds. |
+The work title identifies a source; the layer name identifies what Spectrum
+connects from it. This is the selected composition in this release, not a
+limit on the larger NC2.5 corpus or on future Spectrum connections.
 
-Ledger connects through its [Spectrum observation](https://github.com/petronushowcore-mx/NC25OL/tree/main/examples/spectrum_observation) and [source-release](https://github.com/petronushowcore-mx/NC25OL/tree/main/examples/spectrum_release) examples. These external examples cover the finite XIV/XV composition and keep observation results separate from release authority.
+| Source work | Spectrum layer | Finite connection |
+|---|---|---|
+| [ONTOΣ XIV](https://github.com/petronushowcore-mx/NC2.5-ONTOSigma-XIV-Cross-Layer-Forgetful-Separation-corpus) | Admissibility | Selected finite substrates, admissibility and an IE boundary witness. |
+| [ONTOΣ XV](https://github.com/petronushowcore-mx/NC2.5-ONTOSigma-XV-Spin-Channel-and-Nestability-corpus) | Graph Transport | Nestability, graph cohomology and the declared transport construction. |
+| [Identity Does Not Drift](https://github.com/petronushowcore-mx/Identity-Does-Not-Drift) | Witness Transport | A selected identity witness across a channel-switch history. |
+| [The Physics of Abstraction](https://github.com/petronushowcore-mx/physics-of-abstraction) | Observation | Factorisation through declared observations and decisions on attained fibres. |
+| [Severance Defect and the Binding Functional](https://doi.org/10.17605/OSF.IO/5VJMR) | Structural Severance | Separate finite capacity hiding and directed-edge deletion. |
+| [The Person Is Not a Sum](https://github.com/petronushowcore-mx/NC25-Person-Is-Not-a-Sum) | Ordered Viability | Prefix budgets and first crossing on selected ordered windows. |
+| [Individual Viability Does Not Compose](https://doi.org/10.17605/OSF.IO/WFBX6) (Probe VI) | Common-Control Compatibility | Three fixed controlled fixtures: an obstruction and two positive witnesses. |
+| [The Double Fibre of Verification](https://github.com/petronushowcore-mx/The-Double-Fibre-of-Verification) | Criterion-Relative Verification | Declared history and criterion worlds with retained-observation decisions. |
+| [NCNC](https://github.com/petronushowcore-mx/REPO-NCNC-corpus) | Contextual Assurance | One contextual-assurance connection with authenticated recurrence and wear-dependent viability on a finite PoA catalogue. |
 
-This local candidate connects eight source works. Six `layers/` entries are
+Finite Recomposition is a TECTONICA construction on the pinned accounting
+carrier, not another source work. TECTONICA is the composition product. The
+five internal NCNC links belong to its one contextual-assurance connection;
+they are not five Spectrum levels.
+
+[Ledger (NC25OL)](https://github.com/petronushowcore-mx/NC25OL) is a subsequent
+external module. Its [Spectrum observation](https://github.com/petronushowcore-mx/NC25OL/tree/main/examples/spectrum_observation) and [source-release](https://github.com/petronushowcore-mx/NC25OL/tree/main/examples/spectrum_release) examples cover the finite XIV/XV composition and keep observation results separate from release authority.
+
+This release adds the NCNC formal/bridge pair through one executable
+connection. Seven `layers/` entries are
 Git submodules, while `layers/ProbeVI` is an ordinary tracked MIT source tree
 pinned by the TECTONICA root commit. Severance uses a local adapter.
-The six committed gitlinks fix the external dependency versions; `.gitmodules`
+The seven committed gitlinks fix the external dependency versions; `.gitmodules`
 gives their source URLs. Dependencies are not selected from
 moving branch tips at launch. The original IE adapter remains in XV. This
 repository's `identity_stitch.py` implements the schedule composition;
@@ -175,19 +196,22 @@ premises, and `layers/XIV/ERRATA.md` and
 `layers/XV/ERRATA.md` for the corrections at those recorded versions.
 The deposited scientific source files and earlier repository history are preserved.
 
-This candidate has seven source bindings under `layers/`: six external
-repositories and the included Probe VI tree. It connects eight source works,
-including Severance through its local adapter. Double Fibre has its own
-recorded public pin. These changes form a local release candidate.
-Nothing Is Solid is its conceptual companion; the essay has no separate executable connection.
-Seven local adapters, `identity_stitch.py`, `poa_stitch.py`,
+This release has eight source bindings under layers/: seven external
+repositories and the included Probe VI tree. Severance uses its local adapter.
+NCNC is pinned at f93e44c162c8143c5c45fb7c558784ce6f5ff7a5.
+The NCNC pair shares one DOI, one companion and one executable connection;
+the release number counts it as one work. Source bindings, connections and
+publication works are separate counts. This composition is released as
+v00.09.01.
+Nothing Is Solid, Part VIII is the conceptual companion to Severance; the essay has no separate executable connection.
+Eight local adapters, `identity_stitch.py`, `poa_stitch.py`,
 `recomposition_stitch.py`, `severance_stitch.py`, `person_stitch.py`,
-`common_control_stitch.py` and `double_fibre_stitch.py`, follow
-`pinned_sources.py` as eight launcher children.
+common_control_stitch.py, double_fibre_stitch.py and ncnc_stitch.py follow
+pinned_sources.py as nine launcher children.
 
 ## Individual Viability Does Not Compose
 
-**Local candidate: MIT companion included in `layers/ProbeVI`, pinned by the TECTONICA root commit.**
+**MIT companion included in `layers/ProbeVI`, pinned by the TECTONICA root commit.**
 
 *Individual Viability Does Not Compose* supplies three fixed controlled fixtures: the
 canonical actuator at x_star, that actuator at x3=0, and the aligned actuator
@@ -223,13 +247,56 @@ evidence or a general theorem about arbitrary plants. The finite catalogue
 and these projections are TECTONICA's construction, not a claim imported from
 *Individual Viability Does Not Compose*. No accounting-graph-to-controlled-plant mapping is introduced.
 
-This candidate includes the MIT companion at `layers/ProbeVI/harness/probe_vi.py`.
+This release includes the MIT companion at `layers/ProbeVI/harness/probe_vi.py`.
 Its source is an ordinary tracked tree pinned by the TECTONICA root commit,
-with six other dependencies pinned by external gitlinks.
+with seven other dependencies pinned by external gitlinks.
 `common_control_stitch.py` is the seventh sequential launcher child. A proved
 canonical obstruction is a successful scientific result and returns zero
 alongside the two positive witnesses. Source refusal or an unestablished
 catalogue entry stops the child.
+
+The copied common-control mutations run with:
+
+```text
+python -B break_common_control_stitch.py
+```
+
+This tests ten declared changes and two controls, each in its own interpreter,
+in normal Python and `-O` after a clean baseline in each mode. Every change
+must fail first at its own named check; the renaming control must keep all
+nine checks, and the reach control must reach the changed line. The runner
+refuses unless all 26 runs execute. Pinned files are never changed.
+
+## NCNC contextual assurance
+
+ncnc_stitch.py is the ninth launcher child. It loads core.py, access.py,
+control.py and scenarios.py from the selected NCNC commit through the existing
+captured-commit byte reader. The complete finite calculation runs inside
+ncnc_adapter.bound_package. All four buffers are checked before the temporary
+package is created; only its own module objects are removed on exit.
+
+The robust-branching fixture follows one authenticated recurrence step. Its
+two roots have time/remaining horizon (0,2) and (1,1). Each case identifier
+includes the assurance digest. Each record indexes a singleton PoA Seam
+history: zero defect, synthetic catalogue endpoints and the admitted flag
+supply an index only. The target reads native assurance action support.
+Retaining the assurance digest gives admit/reject for action b; retaining only
+the scenario label gives insufficient observation on its mixed attained fibre.
+These statements concern this two-root catalogue and these observations.
+
+A separate wear fixture executes a genuine recurrence step, ending at load 2
+and residual horizon 0. The comparison creates two new declarations at horizon
+1, changing only the accumulated load from 2 to 0. Their action supports are
+empty and (step,), respectively. Their new seals do not preserve the original
+seal's support. This is a finite intervention, not a theorem about every plant.
+
+The child prints seven named predicates, its JSON result, both dependency
+commits, four native source hashes and the PoA source hash. It writes no result
+file into the source tree. A failed scientific predicate returns 1. A declared
+refusal that stops the run prints NCNC: REFUSED and returns 2; it comes from the
+sources, from the fixture or, during the calculation, from the native NCNC
+engine. Factorisation is not a privacy certificate, and Python module ownership
+is not host enforcement or universal identity.
 
 ## Run
 
@@ -259,10 +326,11 @@ Run only trusted checkouts: their Python code is executed.
 <details>
 <summary><strong>Reports, source loading and verification commands</strong></summary>
 
-A successful candidate launch prints all seven selected commits and runs eight children in
+A successful launch prints all eight selected commits and runs nine children in
 order: `pinned_sources.py` runs XV's construction and controls, followed by
 `identity_stitch.py`, `poa_stitch.py`, `recomposition_stitch.py`,
-`severance_stitch.py --teeth`, `person_stitch.py`, `common_control_stitch.py` and `double_fibre_stitch.py`. The fourth child executes
+`severance_stitch.py --teeth`, person_stitch.py, common_control_stitch.py, double_fibre_stitch.py and
+ncnc_stitch.py. The fourth child executes
 16 checks before reporting cut, fold and replacement results; the fifth runs
 eleven finite Severance checks; the sixth runs eight Person connection checks
 and reports each selected route's budgets and survival results. These children
@@ -291,20 +359,21 @@ binds consumed dependency content to the selected commits; it does not isolate
 the process from an actor who can alter the trusted runtime. The Python version
 and accepted checkout line endings remain separate reproducibility inputs.
 
-Local launch-contract tests use explicit Git-response fixtures and require no
-initialised submodules:
+Local launch-contract tests use explicit Git-response fixtures. NCNC caller
+tests use tiny substituted source buffers, separate from native scientific
+calculation. Neither requires initialised submodules:
 
 ```text
-python -B -m unittest -v test_tectonica
-python -B -O -m unittest -v test_tectonica
+python -B -m unittest -v test_tectonica test_ncnc_stitch
+python -B -O -m unittest -v test_tectonica test_ncnc_stitch
 ```
 
-Integration tests require six initialised, clean submodules and the tracked,
+Integration tests require seven initialised, clean submodules and the tracked,
 clean `layers/ProbeVI` tree:
 
 ```text
-python -B -m unittest -v test_tectonica test_pinned_sources test_identity_stitch test_poa_stitch test_recomposition_stitch test_person_stitch test_common_control_stitch test_double_fibre_stitch
-python -B -O -m unittest -v test_tectonica test_pinned_sources test_identity_stitch test_poa_stitch test_recomposition_stitch test_person_stitch test_common_control_stitch test_double_fibre_stitch
+python -B -m unittest -v test_tectonica test_pinned_sources test_identity_stitch test_poa_stitch test_recomposition_stitch test_person_stitch test_common_control_stitch test_double_fibre_stitch test_ncnc_stitch
+python -B -O -m unittest -v test_tectonica test_pinned_sources test_identity_stitch test_poa_stitch test_recomposition_stitch test_person_stitch test_common_control_stitch test_double_fibre_stitch test_ncnc_stitch
 ```
 
 The copied recomposition mutations run with:
@@ -373,9 +442,12 @@ be checked out and reproduced.
 
 Release numbers have the form `vMAJOR.LAYERS.REVISION`, two digits each. The
 middle number counts the published works whose connection the release launcher
-executes. The released `v00.06.01` connects six works; this candidate adds
-Individual Viability Does Not Compose and The Double Fibre of Verification,
-bringing the connection to eight works. Source bindings and launcher children
+executes. The historical v00.06.01 connects six works. v00.07.01 added
+Individual Viability Does Not Compose and The Double Fibre of Verification and
+connects eight works; its middle number is one less than that count, as
+[CHANGELOG.md](CHANGELOG.md) records, and its published tag is kept unchanged.
+v00.09.01 adds NCNC and connects nine works; its middle number equals that
+count. Source bindings and launcher children
 are counted separately above. The last number grows with
 every release while that count stays the same, including releases that move a
 pinned commit, and starts again at `01` when the count changes. The first
@@ -394,6 +466,7 @@ Individual Viability Does Not Compose: [10.17605/OSF.IO/WFBX6](https://doi.org/1
 [`layers/ProbeVI`](layers/ProbeVI/README.md), with its own
 [MIT licence](layers/ProbeVI/LICENSE), and is pinned by the root commit.
 The Double Fibre of Verification: [10.17605/OSF.IO/Z9E5N](https://doi.org/10.17605/OSF.IO/Z9E5N).
+NCNC formal/bridge pair: [10.17605/OSF.IO/NC9WH](https://doi.org/10.17605/OSF.IO/NC9WH).
 *Nothing Is Solid, Part VIII* shares the Severance DOI as its conceptual
 publication companion. It has no separate executable dependency here.
 These identify the source works, not a separate DOI for TECTONICA.
@@ -402,9 +475,9 @@ Changes between releases are listed in [CHANGELOG.md](CHANGELOG.md).
 Copyright (c) 2026 Maksim Barziankou (MxBv), The Urgrund Laboratheory.
 [CC BY-NC-ND 4.0](LICENSE). Contact: research@petronus.eu.
 
-## Double Fibre candidate
+## Double Fibre and NCNC connections
 
-The immutable DoubleFibre source is available at `fed7eed1736d29733bdee0b4b000eed2e87d37cd`, with entry `layers/DoubleFibre/harness/double_fibre_audit.py`. The candidate adds `double_fibre_stitch.py` as its eighth sequential child, after common control. Probe VI is included as the ordinary MIT tree `layers/ProbeVI`, pinned by the root commit. These files form a local release candidate. See INTEGRATION.md for the declared model and limits.
+The immutable DoubleFibre source is available at `fed7eed1736d29733bdee0b4b000eed2e87d37cd`, with entry `layers/DoubleFibre/harness/double_fibre_audit.py`. Double Fibre remains the eighth sequential child, after common control. Probe VI is included as the ordinary MIT tree `layers/ProbeVI`, pinned by the root commit. The NCNC connection adds `ncnc_stitch.py` as the ninth child. See INTEGRATION.md for the declared model and limits.
 
 The standalone connection checks and in-memory model changes require the same
 installed, pinned dependencies as the adapter:

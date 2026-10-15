@@ -16,3 +16,6 @@
 [submodule "layers/DoubleFibre"]
 	path = layers/DoubleFibre
 	url = https://github.com/petronushowcore-mx/The-Double-Fibre-of-Verification.git
+[submodule "layers/NCNC"]
+	path = layers/NCNC
+	url = https://github.com/petronushowcore-mx/REPO-NCNC-corpus.git
