@@ -451,10 +451,9 @@ seal's support. This is a finite intervention, not a theorem about every plant.
 The child prints seven named predicates, its JSON result, both dependency
 commits, four native source hashes and the PoA source hash. It writes no result
 file into the source tree. A failed scientific predicate returns 1. A declared
-refusal that stops the run prints NCNC: REFUSED and returns 2; it comes from the
-sources, from the fixture or, during the calculation, from the native NCNC
-engine. Factorisation is not a privacy certificate, and Python module ownership
-is not host enforcement or universal identity.
+refusal that stops the run prints NCNC: REFUSED and returns 2. Factorisation is
+not a privacy certificate, and Python module ownership is not host enforcement
+or universal identity.
 
 ## Execution and evidence
 
