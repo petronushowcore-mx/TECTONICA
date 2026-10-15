@@ -29,6 +29,10 @@ when the count changes.
   Identity and PoA integration tests expect NCNC among the selected commits.
 - README and INTEGRATION describe `break_common_control_stitch.py`, which
   v00.07.01 shipped without a description.
+- LICENSE and README state that commercial use, sharing of derivative works and
+  embedding in commercial products or services require a separate written
+  commercial licence from the author; the CC BY-NC-ND 4.0 terms and the MIT
+  licence of `layers/ProbeVI` are unchanged.
 
 ## v00.07.01
 

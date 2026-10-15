@@ -472,7 +472,10 @@ These identify the source works, not a separate DOI for TECTONICA.
 Changes between releases are listed in [CHANGELOG.md](CHANGELOG.md).
 
 Copyright (c) 2026 Maksim Barziankou (MxBv), The Urgrund Laboratheory.
-[CC BY-NC-ND 4.0](LICENSE). Contact: research@petronus.eu.
+[CC BY-NC-ND 4.0](LICENSE). Commercial use, sharing of derivative works and
+embedding in commercial products or services require a separate written
+commercial licence from the author; `layers/ProbeVI` keeps its MIT licence.
+Contact: research@petronus.eu.
 
 ## Double Fibre and NCNC connections
 
