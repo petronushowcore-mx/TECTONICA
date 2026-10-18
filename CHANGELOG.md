@@ -6,6 +6,26 @@ executes. The last number grows with every release while that count stays the
 same, including releases that move a pinned commit, and starts again at `01`
 when the count changes.
 
+## v00.09.02
+
+The composition is unchanged: the launcher, the adapters, the tests and every
+pinned commit are those of v00.09.01, with the same nine works, eight source
+bindings and nine launcher children. This release corrects how the release is
+described.
+
+- The README states what the release source archive is: the signed record of
+  the release bytes, without Git metadata. In an extracted archive the launcher
+  refuses with status 2, because it verifies its bindings through Git; the
+  local tests and Probe VI run there. The v00.09.01 release page did not say
+  this.
+- The release provenance file states that the archive and `SHA256SUMS` carry
+  detached signatures and that `SHA256SUMS` covers the provenance file itself.
+  The v00.09.01 file read «prepared unsigned source package», a status written
+  before signing and published unchanged beside the signatures.
+- README passages written for v00.09.01 as the current release now say that
+  v00.09.01 added NCNC and first released this composition, and that v00.09.02
+  keeps its nine works.
+
 ## v00.09.01
 
 - The NCNC formal/bridge pair is added as one work under its shared DOI,

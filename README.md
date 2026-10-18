@@ -175,7 +175,7 @@ they are not five Spectrum levels.
 [Ledger (NC25OL)](https://github.com/petronushowcore-mx/NC25OL) is a subsequent
 external module. Its [Spectrum observation](https://github.com/petronushowcore-mx/NC25OL/tree/main/examples/spectrum_observation) and [source-release](https://github.com/petronushowcore-mx/NC25OL/tree/main/examples/spectrum_release) examples cover the finite XIV/XV composition and keep observation results separate from release authority.
 
-This release adds the NCNC formal/bridge pair through one executable
+The NCNC formal/bridge pair, added in v00.09.01, joins through one executable
 connection. Seven `layers/` entries are
 Git submodules, while `layers/ProbeVI` is an ordinary tracked MIT source tree
 pinned by the TECTONICA root commit. Severance uses a local adapter.
@@ -201,8 +201,8 @@ repositories and the included Probe VI tree. Severance uses its local adapter.
 NCNC is pinned at f93e44c162c8143c5c45fb7c558784ce6f5ff7a5.
 The NCNC pair shares one DOI, one companion and one executable connection;
 the release number counts it as one work. Source bindings, connections and
-publication works are separate counts. This composition is released as
-v00.09.01.
+publication works are separate counts. This composition was first released
+as v00.09.01; v00.09.02 keeps it unchanged.
 Nothing Is Solid, Part VIII is the conceptual companion to Severance; the essay has no separate executable connection.
 Eight local adapters, `identity_stitch.py`, `poa_stitch.py`,
 `recomposition_stitch.py`, `severance_stitch.py`, `person_stitch.py`,
@@ -321,6 +321,18 @@ files. Root changes outside `layers/ProbeVI` are outside that source check. Use 
 Once the dependencies are present, the launcher does not fetch or update them.
 Missing promised objects are refused without retrieval.
 Run only trusted checkouts: their Python code is executed.
+
+The release page also offers a source archive, `TECTONICA-source-<date>.zip`.
+It is the signed record of the release bytes: the files of the release commit
+and the selected source files of the seven pinned dependencies, without Git
+metadata. `PACKAGE-PROVENANCE.json` beside it lists every file and every
+exclusion. The launcher verifies its bindings through Git, so in an extracted
+archive both `--check-only` and the launch refuse with status 2: outside any
+repository with `TECTONICA: REFUSED GIT_FAILED: … not a git repository`, inside
+another repository with `TECTONICA: REFUSED PROJECT_ROOT_REQUIRED`. Launch a
+clone made as above. In the archive, the local tests
+`python -B -m unittest -v test_tectonica test_ncnc_stitch` and
+`python -B probe_vi.py` in `layers/ProbeVI/harness` run without Git.
 
 <details>
 <summary><strong>Reports, source loading and verification commands</strong></summary>
@@ -446,7 +458,8 @@ Individual Viability Does Not Compose and The Double Fibre of Verification and
 connects eight works; its middle number is one less than that count, as
 [CHANGELOG.md](CHANGELOG.md) records, and its published tag is kept unchanged.
 v00.09.01 adds NCNC and connects nine works; its middle number equals that
-count. Source bindings and launcher children
+count. v00.09.02 keeps those nine works, so only its last number grows.
+Source bindings and launcher children
 are counted separately above. The last number grows with
 every release while that count stays the same, including releases that move a
 pinned commit, and starts again at `01` when the count changes. The first
