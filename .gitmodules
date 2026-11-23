@@ -19,3 +19,15 @@
 [submodule "layers/NCNC"]
 	path = layers/NCNC
 	url = https://github.com/petronushowcore-mx/REPO-NCNC-corpus.git
+[submodule "layers/DeltaE"]
+	path = layers/DeltaE
+	url = https://github.com/petronushowcore-mx/NC25-Delta-E.git
+[submodule "layers/Crown2-Mirrors"]
+	path = layers/Crown2-Mirrors
+	url = https://github.com/petronushowcore-mx/Crown-2-Mirrors_of_whole_trajectories.git
+[submodule "layers/Crown2-WarriorIII"]
+	path = layers/Crown2-WarriorIII
+	url = https://github.com/petronushowcore-mx/Crown-2-The-Thousand-Year-Warrior-III.git
+[submodule "layers/Crown2-BodyIV"]
+	path = layers/Crown2-BodyIV
+	url = https://github.com/petronushowcore-mx/Crown-2-The-Body-They-Are-Building-Part-IV.git

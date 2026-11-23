@@ -6,6 +6,8 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+
+THIRTEEN_LAYERS = ("XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleFibre", "NCNC", "DeltaE", "Crown2", "Crown2-Mirrors", "Crown2-WarriorIII", "Crown2-BodyIV")
 from unittest.mock import patch
 
 import tectonica as app
@@ -58,16 +60,16 @@ class LaunchTests(unittest.TestCase):
         self.root_commit = "3" * 40
         self.responses = {(self.root, ("rev-parse", "--show-toplevel")): str(self.root),
                           (self.root, ("rev-parse", "HEAD")): self.root_commit}
-        for name, revision in [("XIV", "a" * 40), ("XV", "b" * 40), ("Identity", "d" * 40), ("PoA", "e" * 40), ("Person", "f" * 40), ("ProbeVI", "1" * 40), ("DoubleFibre", "2" * 40), ("NCNC", "4" * 40)]:
+        for name, revision in [("XIV", "a" * 40), ("XV", "b" * 40), ("Identity", "d" * 40), ("PoA", "e" * 40), ("Person", "f" * 40), ("ProbeVI", "1" * 40), ("DoubleFibre", "2" * 40), ("NCNC", "4" * 40), ("DeltaE", "5" * 40), ("Crown2", "6" * 40), ("Crown2-Mirrors", "7" * 40), ("Crown2-WarriorIII", "8" * 40), ("Crown2-BodyIV", "9" * 40)]:
             directory = self.root / "layers" / name
             directory.mkdir(parents=True)
-            kind = "040000 tree " if name == "ProbeVI" else "160000 commit "
+            kind = "040000 tree " if name in ("ProbeVI", "Crown2") else "160000 commit "
             self.responses[(self.root, ("ls-tree", "HEAD", "--", "layers/" + name))] = (
                 kind + revision + "\tlayers/" + name)
-            repository = self.root if name == "ProbeVI" else directory
-            scope = ("--", "layers/ProbeVI") if name == "ProbeVI" else ()
+            repository = self.root if name in ("ProbeVI", "Crown2") else directory
+            scope = ("--", "layers/" + name) if name in ("ProbeVI", "Crown2") else ()
             self.responses[(directory, ("rev-parse", "--show-toplevel"))] = str(repository)
-            self.responses[(directory, ("rev-parse", "HEAD"))] = self.root_commit if name == "ProbeVI" else revision
+            self.responses[(directory, ("rev-parse", "HEAD"))] = self.root_commit if name in ("ProbeVI", "Crown2") else revision
             self.responses[(repository, ("ls-files", "-v", "-z") + scope)] = "H README.md\0"
             self.responses[(repository, ("status", "--porcelain=v1", "--untracked-files=all", "--ignored") + scope)] = ""
         self.runner = self.root / "layers/XV/harness/xiv_stitch.py"
@@ -91,6 +93,14 @@ class LaunchTests(unittest.TestCase):
         native.mkdir(parents=True)
         for source in ("core.py", "access.py", "control.py", "scenarios.py"):
             (native / source).write_text("# presence fixture\n", encoding="utf-8")
+        delta = self.root / "layers/DeltaE/self_observation"
+        delta.mkdir(parents=True)
+        (delta / "spectrum_observation.py").write_text("# presence fixture\n", encoding="utf8")
+        (self.root / "layers/Crown2/crown2.py").write_text("# presence fixture\n", encoding="utf-8")
+        (self.root / "layers/Crown2-Mirrors/Mirrors-of-Whole-Trajectories.md").parent.mkdir(parents=True, exist_ok=True)
+        (self.root / "layers/Crown2-Mirrors/Mirrors-of-Whole-Trajectories.md").write_text("# presence fixture\n", encoding="utf-8")
+        (self.root / "layers/Crown2-WarriorIII/README.md").write_text("# presence fixture\n", encoding="utf-8")
+        (self.root / "layers/Crown2-BodyIV/Body-IV-EN.md").write_text("# presence fixture\n", encoding="utf-8")
         self.fixture = patch.object(app, "git", side_effect=lambda root, *args: self.responses[(Path(root), args)])
         self.fixture.start()
         self.addCleanup(self.fixture.stop)
@@ -106,13 +116,13 @@ class LaunchTests(unittest.TestCase):
             self.fail(marker + ": invalid dependency accepted")
 
     def test_00_honest(self):
-        self.assertEqual(tuple(app.LAYERS), ("XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleFibre", "NCNC"),
+        self.assertEqual(tuple(app.LAYERS), ("XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleFibre", "NCNC", "DeltaE", "Crown2", "Crown2-Mirrors", "Crown2-WarriorIII", "Crown2-BodyIV"),
                          "T_ALL_LAYERS: source population contract")
         try:
             selected = app.checked_layers(self.root)
         except app.Refusal as exc:
             self.fail("T_HONEST: " + str(exc))
-        self.assertEqual(set(selected), {"XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleFibre", "NCNC"}, "T_SELECTED_POPULATION: eight bindings required")
+        self.assertEqual(set(selected), {"XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleFibre", "NCNC", "DeltaE", "Crown2", "Crown2-Mirrors", "Crown2-WarriorIII", "Crown2-BodyIV"}, "T_SELECTED_POPULATION: thirteen bindings required")
         self.assertEqual(selected["ProbeVI"], (self.root / "layers/ProbeVI", self.root_commit),
                          "T_PROBE_ROOT_COMMIT: source uses root commit, not tree object")
 
@@ -121,11 +131,11 @@ class LaunchTests(unittest.TestCase):
         self.refusal("PROJECT_ROOT_REQUIRED", "T_PROJECT")
 
     def test_pin_records(self):
-        for name in ["XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleFibre", "NCNC"]:
+        for name in ["XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleFibre", "NCNC", "DeltaE", "Crown2", "Crown2-Mirrors", "Crown2-WarriorIII", "Crown2-BodyIV"]:
             key = (self.root, ("ls-tree", "HEAD", "--", "layers/" + name))
             original = self.responses[key]
-            kind = "040000 tree" if name == "ProbeVI" else "160000 commit"
-            other_kind = "160000 commit" if name == "ProbeVI" else "040000 tree"
+            kind = "040000 tree" if name in ("ProbeVI", "Crown2") else "160000 commit"
+            other_kind = "160000 commit" if name in ("ProbeVI", "Crown2") else "040000 tree"
             for bad in ["", original.replace(kind, "100644 blob"),
                         original.replace(kind, other_kind),
                         original.replace("layers/" + name, "layers/Other")]:
@@ -134,7 +144,7 @@ class LaunchTests(unittest.TestCase):
             self.responses[key] = original
 
     def test_01_revision(self):
-        for name in ["XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleFibre", "NCNC"]:
+        for name in ["XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleFibre", "NCNC", "DeltaE", "Crown2", "Crown2-Mirrors", "Crown2-WarriorIII", "Crown2-BodyIV"]:
             key = (self.root / "layers" / name, ("rev-parse", "HEAD"))
             original = self.responses[key]
             self.responses[key] = "c" * 40
@@ -142,17 +152,17 @@ class LaunchTests(unittest.TestCase):
             self.responses[key] = original
 
     def test_dependency_root(self):
-        for name in ["XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleFibre", "NCNC"]:
+        for name in ["XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleFibre", "NCNC", "DeltaE", "Crown2", "Crown2-Mirrors", "Crown2-WarriorIII", "Crown2-BodyIV"]:
             key = (self.root / "layers" / name, ("rev-parse", "--show-toplevel"))
             original = self.responses[key]
-            self.responses[key] = str(self.root / "layers/ProbeVI") if name == "ProbeVI" else str(self.root)
+            self.responses[key] = str(self.root / "layers" / name) if name in ("ProbeVI", "Crown2") else str(self.root)
             self.refusal("DEPENDENCY_ROOT: " + name, "T_DEP_ROOT")
             self.responses[key] = original
 
     def test_dirty(self):
-        for name in ["XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleFibre", "NCNC"]:
-            repository = self.root if name == "ProbeVI" else self.root / "layers" / name
-            scope = ("--", "layers/ProbeVI") if name == "ProbeVI" else ()
+        for name in ["XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleFibre", "NCNC", "DeltaE", "Crown2", "Crown2-Mirrors", "Crown2-WarriorIII", "Crown2-BodyIV"]:
+            repository = self.root if name in ("ProbeVI", "Crown2") else self.root / "layers" / name
+            scope = ("--", "layers/" + name) if name in ("ProbeVI", "Crown2") else ()
             key = (repository, ("status", "--porcelain=v1", "--untracked-files=all", "--ignored") + scope)
             for dirty in [" M README.md", "?? extra.py", "!! ignored.py"]:
                 self.responses[key] = dirty
@@ -160,9 +170,9 @@ class LaunchTests(unittest.TestCase):
             self.responses[key] = ""
 
     def test_hidden_flags(self):
-        for name in ["XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleFibre", "NCNC"]:
-            repository = self.root if name == "ProbeVI" else self.root / "layers" / name
-            scope = ("--", "layers/ProbeVI") if name == "ProbeVI" else ()
+        for name in ["XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleFibre", "NCNC", "DeltaE", "Crown2", "Crown2-Mirrors", "Crown2-WarriorIII", "Crown2-BodyIV"]:
+            repository = self.root if name in ("ProbeVI", "Crown2") else self.root / "layers" / name
+            scope = ("--", "layers/" + name) if name in ("ProbeVI", "Crown2") else ()
             key = (repository, ("ls-files", "-v", "-z") + scope)
             for flag in ["h", "S", "s"]:
                 self.responses[key] = flag + " README.md\0"
@@ -230,6 +240,41 @@ class LaunchTests(unittest.TestCase):
                     self.refusal("SOURCE_MISSING: NCNC/" + source, "T_NCNC_SOURCE")
                 finally:
                     path.write_bytes(body)
+
+    def test_works_sources(self):
+        for name, entry in (("Crown2-Mirrors", "Mirrors-of-Whole-Trajectories.md"),
+                            ("Crown2-WarriorIII", "README.md"),
+                            ("Crown2-BodyIV", "Body-IV-EN.md")):
+            with self.subTest(layer=name):
+                path = self.root / "layers" / name / entry
+                body = path.read_bytes()
+                self.assertTrue(path.is_file(), "T_WORKS_EXISTENCE_CONTROL")
+                path.unlink()
+                try:
+                    self.refusal("SOURCE_MISSING: " + name + "/" + entry, "T_WORKS_SOURCE")
+                finally:
+                    path.write_bytes(body)
+
+    def test_crown2_source(self):
+        path = self.root / "layers/Crown2/crown2.py"
+        self.assertTrue(path.is_file(), "T_CROWN2_EXISTENCE_CONTROL")
+        path.unlink()
+        self.refusal("SOURCE_MISSING: Crown2/crown2.py", "T_CROWN2_SOURCE")
+
+    def test_crown2_launch(self):
+        with patch.object(app, "ROOT", self.root), patch.object(app.subprocess, "run") as run:
+            run.side_effect = [subprocess.CompletedProcess([], 0)] * 10 + [subprocess.CompletedProcess([], 31)]
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                self.assertEqual(app.main([]), 31, "T_CROWN2_CHILD_STATUS")
+            self.assertEqual(run.call_count, 11, "T_CROWN2_RUN")
+            child = run.call_args_list[10]
+            self.assertEqual(child.args[0][-1], str(self.root / "crown2_stitch.py"), "T_CROWN2_COMMAND")
+            self.assertEqual(child.args[0][0], app.sys.executable, "T_CROWN2_PYTHON")
+            self.assertIn("-B", child.args[0], "T_CROWN2_BYTECODE")
+            expected = [] if not app.sys.flags.optimize else ["-" + "O" * app.sys.flags.optimize]
+            self.assertEqual([a for a in child.args[0] if a.startswith("-O") and set(a[1:]) == {"O"}], expected, "T_CROWN2_OPTIMIZATION")
+            self.assertEqual(child.kwargs["cwd"], self.root, "T_CROWN2_CWD")
+            self.assertEqual(child.kwargs["env"]["PYTHONDONTWRITEBYTECODE"], "1", "T_CROWN2_ENV")
 
     def test_ncnc_launch(self):
         with patch.object(app, "ROOT", self.root), patch.object(app.subprocess, "run") as run:
@@ -305,10 +350,11 @@ class LaunchTests(unittest.TestCase):
             self.assertEqual([arg for arg in fourth.args[0] if arg.startswith("-O") and set(arg[1:]) == {"O"}], expected, "T_RECOMPOSITION_OPTIMIZATION")
             self.assertEqual(fourth.kwargs["env"]["PYTHONDONTWRITEBYTECODE"], "1", "T_RECOMPOSITION_BYTECODE_ENV")
             run.reset_mock()
-            run.side_effect = [subprocess.CompletedProcess([], 0)] * 9
+            run.side_effect = [subprocess.CompletedProcess([], 0)] * 11
             with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
                 self.assertEqual(app.main([]), 0, "T_ALL_CHILDREN_PASS")
-            self.assertEqual(run.call_count, 9, "T_ALL_CHILDREN_RUN")
+            self.assertEqual(run.call_count, 11, "T_ALL_CHILDREN_RUN")
+            self.assertEqual(run.call_args_list[-1].args[0][-1], str(self.root / "crown2_stitch.py"))
             fifth = run.call_args_list[4]
             self.assertEqual(fifth.args[0][-2:],
                              [str(self.root / "severance_stitch.py"), "--teeth"], "T_SEVERANCE_COMMAND")
@@ -347,7 +393,7 @@ class LaunchTests(unittest.TestCase):
             self.assertEqual([arg for arg in seventh.args[0] if arg.startswith("-O") and set(arg[1:]) == {"O"}], expected, "T_COMMON_CONTROL_OPTIMIZATION")
             self.assertEqual(seventh.kwargs["cwd"], self.root, "T_COMMON_CONTROL_CWD")
             self.assertEqual(seventh.kwargs["env"]["PYTHONDONTWRITEBYTECODE"], "1", "T_COMMON_CONTROL_BYTECODE_ENV")
-            for name in ("XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleFibre", "NCNC"):
+            for name in ("XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleFibre", "NCNC", "DeltaE"):
                 run.reset_mock()
                 key = (self.root / "layers" / name, ("rev-parse", "HEAD"))
                 original = self.responses[key]

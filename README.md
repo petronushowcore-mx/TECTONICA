@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/layers.gif" alt="Moving XIV and XV planes with a transverse identity witness η, PoA observation, Common-Control Compatibility and Double Fibre panels, finite recomposition and Severance, ordered Person budgets and NCNC contextual assurance" width="980">
+  <img src="assets/layers.gif" alt="Moving XIV and XV planes with a transverse identity witness η, PoA observation, Common-Control Compatibility and Double Fibre panels, finite recomposition and Severance, ordered Person budgets, NCNC contextual assurance, the Delta E rings beside the stack and the Crown 2 observer" width="980">
 </p>
 
 <p align="center">
@@ -13,9 +13,13 @@
   <a href="#layers">Layers</a> ·
   <a href="#run">Run</a> ·
   <a href="INTEGRATION.md">Read the connection</a> ·
-  <a href="#sources-and-license">Sources</a> ·
-  <a href="assets/layers.png">Static diagram</a>
+  <a href="#sources-and-license">Sources</a>
 </p>
+
+This overlay adds the finite Delta E connection to a checkout of Spectrum at
+commit `8fdd50badcae0bf810ef9967a64a18a7127f8d83`. The base checkout
+supplies the diagram above, the existing adapters and the pinned layers.
+See [Run](#run) to assemble and test the combined tree locally.
 
 Tectonica Spectrum connects independently evolving NC2.5 work through explicit,
 executable constructions. Follow a supplied trajectory through nested
@@ -35,6 +39,9 @@ compatibility, and inspect verification relative to declared criteria.
 | **The Double Fibre of Verification** | Declared PoA27 worlds, criterion-relative targets and visible-fibre decisions. |
 | **NCNC** | Context-bound assurance, authenticated recurrence and a same-horizon wear intervention on a finite PoA catalogue. |
 | **Person** | Exact ordered prefix budgets, final and whole survival, and the first crossing. |
+| **Delta E** | Reads ten projections from eight source layers and selects an admitted action common to the two example histories. |
+| **Crown 2** | Reads the PoA paths and the Delta E snapshot through three named observers and reports which properties each reading determines. |
+| **Crown 2 source works** | Mirrors of Whole Trajectories, The Thousand Year Warrior III and The Body They Are Building, Part IV — pinned as submodules at `5513da4`, `e378221` and `5642212`; Crown 2 reads and cites them. |
 
 The animation is a moving construction schematic. Identity's violet **η**
 travels across the two substrate planes; PoA receives a separate observation
@@ -43,8 +50,15 @@ fixed fixtures, Double Fibre on declared PoA27 worlds, finite recomposition and
 Severance, and Person following the retained ordered windows. The NCNC panel
 shows its one contextual-assurance connection: authenticated recurrence and
 wear-dependent viability, checked against history, horizon and time on a finite
-PoA catalogue. The panels show selected connections, not a fixed number of
-levels in TECTONICA or an inventory of the wider corpus.
+PoA catalogue. Beside the stack, Delta E reads the layers' projections without
+writing back: its ordinary ring empties when the NEAR budget would reach zero
+from one compatible root, the declared crossing grant opens the takeover ring,
+and the selector picks FAR from that admitted mask only. The Crown 2 observer
+reads the PoA paths and the Delta E snapshot: BAA and BCC reach the same
+boundary, the BCC witness breaks along its path, and the finer channel
+separates the two histories the boundary reading joins. The panels show
+selected connections, not a fixed number of levels in TECTONICA or an
+inventory of the wider corpus.
 *Nothing Is Solid, Part VIII* is the conceptual companion to Severance in
 their [shared publication](https://doi.org/10.17605/OSF.IO/5VJMR). It adds
 no executable connection here.
@@ -149,6 +163,16 @@ establish moral status or whole-system identity.
 
 </details>
 
+## Delta E self-observation
+
+The tenth launcher child, `deltae_stitch.py`, runs the finite Delta E example against the pinned Spectrum sources. The eleventh child, `crown2_stitch.py`, runs the Crown 2 observer over the PoA paths and the Delta E snapshot. In this example eight source layers supply ten active observation channels. Double Fibre and NCNC each supply two projections (a verdict and its evidence). XIV, XV, Identity, PoA, Person and Probe VI each supply one. Each report records its layer, projection, schema and view. Position deviations are measured from the arithmetic mean of the recorded positions.
+
+The observer report describes the pulse for the supplied actual history. The acting decision uses a one-step continuation. Person supplies the future budget predicate, and the other seven source layers supply present observations. The optional Delta E diagnostic channel is inactive. A two-ring contract admits a common move for both possible histories before the selector chooses from the mask. Continuous sampling and dynamic pulse scheduling are outside this example.
+
+Run `python -B deltae_stitch.py` for the acting mask and chosen action. Run `python -B deltae_stitch.py --observations` for the distinct observer reports. The finite example withholds the inner action on the hidden budget branch. With the declared crossing grant, its admitted outer action is `FAR`. The original eight-layer launcher module used by the recorded source loaders is read from Git revision `8fdd50badcae0bf810ef9967a64a18a7127f8d83`. A clone must contain that public Git object.
+
+The Delta E software is the [layers/DeltaE](layers/DeltaE/README.md) submodule, [NC25-Delta-E](https://github.com/petronushowcore-mx/NC25-Delta-E), under its [MIT licence](layers/DeltaE/LICENSE). The three Crown 2 works are pinned submodules under `layers/Crown2-*` and keep their own licences. Individual recorded upstream sources retain the terms in their [per-file notices](layers/DeltaE/self_observation/SOURCE-NOTICES.md).
+
 ## Layers
 
 The work title identifies a source; the layer name identifies what Spectrum
@@ -157,6 +181,7 @@ limit on the larger NC2.5 corpus or on future Spectrum connections.
 
 | Source work | Spectrum layer | Finite connection |
 |---|---|---|
+| [Delta E](layers/DeltaE/README.md) | Magnitude | Typed native echoes, moving-centre observation and finite ring admission. |
 | [ONTOΣ XIV](https://github.com/petronushowcore-mx/NC2.5-ONTOSigma-XIV-Cross-Layer-Forgetful-Separation-corpus) | Admissibility | Selected finite substrates, admissibility and an IE boundary witness. |
 | [ONTOΣ XV](https://github.com/petronushowcore-mx/NC2.5-ONTOSigma-XV-Spin-Channel-and-Nestability-corpus) | Graph Transport | Nestability, graph cohomology and the declared transport construction. |
 | [Identity Does Not Drift](https://github.com/petronushowcore-mx/Identity-Does-Not-Drift) | Witness Transport | A selected identity witness across a channel-switch history. |
@@ -196,18 +221,16 @@ premises, and `layers/XIV/ERRATA.md` and
 `layers/XV/ERRATA.md` for the corrections at those recorded versions.
 The deposited scientific source files and earlier repository history are preserved.
 
-This release has eight source bindings under layers/: seven external
-repositories and the included Probe VI tree. Severance uses its local adapter.
+This tree has thirteen source bindings under layers/: eleven external repositories — the seven originals plus Delta E (NC25-Delta-E) and the three Crown 2 source works (Mirrors, Warrior III and Body IV) — and the included Probe VI and Crown 2 trees. Severance uses its local adapter.
 NCNC is pinned at f93e44c162c8143c5c45fb7c558784ce6f5ff7a5.
 The NCNC pair shares one DOI, one companion and one executable connection;
 the release number counts it as one work. Source bindings, connections and
-publication works are separate counts. This composition was first released
-as v00.09.01; v00.09.02 keeps it unchanged.
+publication works are separate counts. The preceding composition with NCNC was released as v00.09.01 and retained in v00.09.02. The Delta E connection is additional to that published base.
 Nothing Is Solid, Part VIII is the conceptual companion to Severance; the essay has no separate executable connection.
-Eight local adapters, `identity_stitch.py`, `poa_stitch.py`,
+Nine local adapters, `identity_stitch.py`, `poa_stitch.py`,
 `recomposition_stitch.py`, `severance_stitch.py`, `person_stitch.py`,
-common_control_stitch.py, double_fibre_stitch.py and ncnc_stitch.py follow
-pinned_sources.py as nine launcher children.
+common_control_stitch.py, double_fibre_stitch.py, ncnc_stitch.py and deltae_stitch.py follow
+pinned_sources.py as eleven launcher children.
 
 ## Individual Viability Does Not Compose
 
@@ -299,30 +322,37 @@ or universal identity.
 
 ## Run
 
-Python 3.10 or newer and Git with support for `--no-lazy-fetch` are required. Git versions
-that do not recognise this option are refused. Python dependencies are
-standard-library only.
-Clone this repository and initialise its recorded dependencies:
+Python 3.10 or newer and Git 2.45 or newer are required: the launcher calls
+`git --no-lazy-fetch`, and older Git refuses the option (Ubuntu 24.04 ships
+git 2.43). Python dependencies are standard-library only.
+The supplied `Spectrum-overlay` directory contains the local Delta E addition. From its
+parent directory, create a separate checkout of the base, add the overlay
+and record the combined tree in a local commit so the launcher can verify it.
 
 ```text
-git clone https://github.com/petronushowcore-mx/TECTONICA.git
-cd TECTONICA
-git submodule update --init --recursive
+git clone --no-checkout -c core.autocrlf=false https://github.com/petronushowcore-mx/TECTONICA.git Spectrum-local
+cd Spectrum-local
+git switch -c deltae-local 8fdd50badcae0bf810ef9967a64a18a7127f8d83
+git -c core.autocrlf=false submodule update --init --recursive
+python -c "import shutil; shutil.copytree('../Spectrum-overlay', '.', dirs_exist_ok=True)"
+git add -- README.md INTEGRATION.md tectonica.py deltae_stitch.py test_tectonica.py test_identity_stitch.py test_poa_stitch.py layers/DeltaE
+git commit -m "Integrate the finite Delta E connection"
 python -B tectonica.py --check-only
 python -B tectonica.py
 python -B -O tectonica.py
 ```
 
 The launcher requires each external dependency to have the recorded commit
-and a clean working tree. Probe VI must be a tracked tree in the root commit;
-its Git root must be TECTONICA, and its own directory must be clean. Both checks
-include untracked and ignored files and refuse index flags that hide working
-files. Root changes outside `layers/ProbeVI` are outside that source check. Use dedicated clean checkouts; keep results outside `layers/`.
+and a clean working tree. The local Spectrum commit must track both
+`layers/ProbeVI` and `layers/DeltaE`. These directories share the Spectrum
+Git root. All nine source checks cover untracked and ignored files and
+refuse index flags that hide working files. The two root-bound checks cover
+only those directories. Use dedicated clean checkouts; keep results outside `layers/`.
 Once the dependencies are present, the launcher does not fetch or update them.
 Missing promised objects are refused without retrieval.
 Run only trusted checkouts: their Python code is executed.
 
-The release page also offers a source archive, `TECTONICA-source-<date>.zip`.
+The published Spectrum base also has a source archive, `TECTONICA-source-<date>.zip`.
 It is the signed record of the release bytes: the files of the release commit
 and the selected source files of the seven pinned dependencies, without Git
 metadata. `PACKAGE-PROVENANCE.json` beside it lists every file and every
@@ -337,11 +367,11 @@ clone made as above. In the archive, the local tests
 <details>
 <summary><strong>Reports, source loading and verification commands</strong></summary>
 
-A successful launch prints all eight selected commits and runs nine children in
+A successful launch prints all ten source bindings and runs eleven children in
 order: `pinned_sources.py` runs XV's construction and controls, followed by
 `identity_stitch.py`, `poa_stitch.py`, `recomposition_stitch.py`,
 `severance_stitch.py --teeth`, person_stitch.py, common_control_stitch.py, double_fibre_stitch.py and
-ncnc_stitch.py. The fourth child executes
+ncnc_stitch.py, then deltae_stitch.py and crown2_stitch.py. The fourth child executes
 16 checks before reporting cut, fold and replacement results; the fifth runs
 eleven finite Severance checks; the sixth runs eight Person connection checks
 and reports each selected route's budgets and survival results. These children
@@ -359,7 +389,7 @@ every history is admitted: a mixed fibre is reported as `insufficient observatio
 
 Before executing a dependency module or parsing the Identity certificate,
 `pinned_sources.py` compares the bytes read with the blob at the selected commit.
-It executes or parses that same buffer. Exact bytes and whole LF-to-CRLF
+It executes or parses that same buffer. The Delta E adapter separately requires byte-for-byte agreement with its retained source files. For `pinned_sources.py`, exact bytes and whole LF-to-CRLF
 conversion of LF text are accepted; other content changes are refused. Reported
 hashes identify the consumed bytes, including their line endings. The loader
 reuses only its own recorded modules and refuses foreign cached modules.
@@ -379,13 +409,18 @@ python -B -m unittest -v test_tectonica test_ncnc_stitch
 python -B -O -m unittest -v test_tectonica test_ncnc_stitch
 ```
 
-Integration tests require seven initialised, clean submodules and the tracked,
-clean `layers/ProbeVI` tree:
+The full Spectrum host test suite requires seven initialised, clean submodules and
+both tracked, clean source trees, `layers/ProbeVI` and `layers/DeltaE`.
+Run the nine host test modules from the assembled Spectrum checkout:
 
 ```text
 python -B -m unittest -v test_tectonica test_pinned_sources test_identity_stitch test_poa_stitch test_recomposition_stitch test_person_stitch test_common_control_stitch test_double_fibre_stitch test_ncnc_stitch
 python -B -O -m unittest -v test_tectonica test_pinned_sources test_identity_stitch test_poa_stitch test_recomposition_stitch test_person_stitch test_common_control_stitch test_double_fibre_stitch test_ncnc_stitch
 ```
+
+For the Delta E integration itself, run `python -B deltae_stitch.py --observations`
+from the same checkout. The adapter compares all 32 recorded source files with
+the selected Spectrum inputs before emitting the ten observation records.
 
 The copied recomposition mutations run with:
 

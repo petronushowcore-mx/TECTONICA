@@ -1,4 +1,4 @@
-"""Run pinned XIV/XV, Identity, PoA, recomposition, Severance, Person, common-control, Double Fibre and NCNC connections."""
+"""Run pinned XIV/XV, Identity, PoA, recomposition, Severance, Person, common-control, Double Fibre, NCNC, Delta E, Crown 2 and the three Crown 2 source works."""
 import argparse
 import os
 from pathlib import Path
@@ -7,7 +7,8 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parent
-LAYERS = ("XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleFibre", "NCNC")
+LAYERS = ("XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleFibre", "NCNC", "DeltaE", "Crown2",
+          "Crown2-Mirrors", "Crown2-WarriorIII", "Crown2-BodyIV")
 
 
 class Refusal(Exception):
@@ -42,17 +43,17 @@ def checked_layers(root):
         relative = "layers/" + name
         record = git(root, "ls-tree", "HEAD", "--", relative)
         parts = record.split()
-        kind = ["040000", "tree"] if name == "ProbeVI" else ["160000", "commit"]
+        kind = ["040000", "tree"] if name in ("ProbeVI", "Crown2") else ["160000", "commit"]
         if (len(parts) != 4 or parts[0:2] != kind
                 or not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", parts[2])
                 or parts[3] != relative):
             raise Refusal("PIN_REQUIRED: " + name)
-        expected = git(root, "rev-parse", "HEAD") if name == "ProbeVI" else parts[2]
+        expected = git(root, "rev-parse", "HEAD") if name in ("ProbeVI", "Crown2") else parts[2]
         if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", expected):
             raise Refusal("PIN_REQUIRED: " + name)
         directory = root / relative
-        repository = root if name == "ProbeVI" else directory
-        scope = ["--", relative] if name == "ProbeVI" else []
+        repository = root if name in ("ProbeVI", "Crown2") else directory
+        scope = ["--", relative] if name in ("ProbeVI", "Crown2") else []
         if not directory.is_dir():
             raise Refusal("DEPENDENCY_MISSING: " + name)
         if Path(git(directory, "rev-parse", "--show-toplevel")).resolve() != repository:
@@ -82,6 +83,16 @@ def checked_layers(root):
     for source in ("core.py", "access.py", "control.py", "scenarios.py"):
         if not (selected["NCNC"][0] / "harness/ncnc" / source).is_file():
             raise Refusal("SOURCE_MISSING: NCNC/" + source)
+    for source in ("self_observation/spectrum_observation.py",):
+        if not (selected["DeltaE"][0] / source).is_file():
+            raise Refusal("SOURCE_MISSING: DeltaE/" + source)
+    if not (selected["Crown2"][0] / "crown2.py").is_file():
+        raise Refusal("SOURCE_MISSING: Crown2/crown2.py")
+    for name, entry in (("Crown2-Mirrors", "Mirrors-of-Whole-Trajectories.md"),
+                        ("Crown2-WarriorIII", "README.md"),
+                        ("Crown2-BodyIV", "Body-IV-EN.md")):
+        if not (selected[name][0] / entry).is_file():
+            raise Refusal("SOURCE_MISSING: " + name + "/" + entry)
     return selected
 
 
@@ -108,6 +119,8 @@ def main(argv=None):
             command + [str(ROOT / "common_control_stitch.py")],
             command + [str(ROOT / "double_fibre_stitch.py")],
             command + [str(ROOT / "ncnc_stitch.py")],
+            command + [str(ROOT / "deltae_stitch.py")],
+            command + [str(ROOT / "crown2_stitch.py")],
         ]
         environment = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
         for child in commands:

@@ -1,10 +1,18 @@
-# Identity schedules and observations across eight source bindings
+# Identity schedules and observations across thirteen source bindings
+
+## Delta E self-observation
+
+The tenth launcher child, `deltae_stitch.py`, runs the finite Delta E example against the pinned Spectrum sources. The eleventh child, `crown2_stitch.py`, runs the Crown 2 observer over the PoA paths and the Delta E snapshot. In this example eight source layers supply ten active observation channels. Double Fibre and NCNC each supply two projections (a verdict and its evidence). XIV, XV, Identity, PoA, Person and Probe VI each supply one. Each report records its layer, projection, schema and view. Position deviations are measured from the arithmetic mean of the recorded positions.
+
+The observer report describes the pulse for the supplied actual history. The acting decision uses a one-step continuation. Person supplies the future budget predicate, and the other seven source layers supply present observations. The optional Delta E diagnostic channel is inactive. A two-ring contract admits a common move for both possible histories before the selector chooses from the mask. Continuous sampling and dynamic pulse scheduling are outside this example.
+
+Run `python -B deltae_stitch.py` for the acting mask and chosen action. Run `python -B deltae_stitch.py --observations` for the distinct observer reports. The finite example withholds the inner action on the hidden budget branch. With the declared crossing grant, its admitted outer action is `FAR`. The original eight-layer launcher module used by the recorded source loaders is read from Git revision `8fdd50badcae0bf810ef9967a64a18a7127f8d83`. A clone must contain that public Git object.
+
+The Delta E software is included in [layers/DeltaE](layers/DeltaE/README.md) under its [MIT licence](layers/DeltaE/LICENSE). Individual recorded upstream sources retain the terms in their [per-file notices](layers/DeltaE/self_observation/SOURCE-NOTICES.md).
 
 ## Scope and limits
 
-This release has eight source bindings: seven external repositories
-and the ordinary MIT companion tree `layers/ProbeVI`, pinned by the TECTONICA
-root commit. It combines exact finite graph examples with three fixed
+This tree has thirteen source bindings. Eleven are external repositories — the seven originals, Delta E (NC25-Delta-E) and the three Crown 2 source works. Probe VI and Crown 2 are included in the TECTONICA root commit. It combines exact finite graph examples with three fixed
 controlled source fixtures. Their common-control target concerns all continuous
 t>=0 and is independent of graph horizons and declared Person spans.
 Identity supplies a certificate-defined two-loop carrier and event maps; XV
@@ -458,12 +466,11 @@ or universal identity.
 ## Execution and evidence
 
 `python -B tectonica.py` first validates seven external dependency gitlinks
-against HEAD and their clean checkouts, plus the ordinary `layers/ProbeVI` tree
-in the root commit and its scoped clean checkout, then runs nine children: `pinned_sources.py`
+against HEAD and their clean checkouts. It also verifies the two clean, root-bound directories `layers/ProbeVI` and `layers/Crown2`. These thirteen bindings precede the eleven launcher children. `pinned_sources.py`
 executes the existing XIV/XV construction and its controls, followed by
 `identity_stitch.py`, `poa_stitch.py`, `recomposition_stitch.py`,
 `severance_stitch.py --teeth`, person_stitch.py, common_control_stitch.py, double_fibre_stitch.py and
-ncnc_stitch.py. The fourth child executes its 16 checks before
+ncnc_stitch.py, followed by deltae_stitch.py. The fourth child executes its 16 checks before
 printing its report; the fifth runs eleven finite Severance checks; the sixth
 runs eight Person connection checks before reporting selected-route budgets.
 These three children also refuse when the number of checks actually executed
@@ -474,7 +481,7 @@ returns 1. A standalone `python -B severance_stitch.py` prints the
 finite profiles.
 The first failed child stops the launch and its nonzero status is returned.
 `--check-only` checks dependency pins, cleanliness and required entry files;
-it does not run certificate replay or the mathematical checks. Each standalone
+it does not run certificate replay or the mathematical checks. The tenth child verifies all 32 retained source files against the selected inputs before evaluating Delta E. Each standalone
 adapter also checks all pins before importing layer code.
 
 The Identity adapter reports the loaded source and certificate hashes, cycle and
@@ -483,7 +490,7 @@ period constancy, global-class diagnostic and IE result. The PoA adapter adds it
 source hash, the 27 histories' per-switch and composite preservation readouts,
 and the three fibre audits. The root loader compares every consumed dependency
 source and certificate buffer with its blob at the captured commit, then
-executes or parses that same buffer. It accepts exact bytes or whole LF-to-CRLF
+executes or parses that same buffer. The Delta E adapter separately requires its retained source files to match the selected bytes exactly. The root loader accepts exact bytes or whole LF-to-CRLF
 conversion of LF text. A later content change is refused on the next read; it
 cannot change a buffer already read and checked. Hashes identify the consumed
 bytes and are not scientific certification. Only modules recorded by this
@@ -491,7 +498,8 @@ loader may be reused; foreign cached modules are refused.
 
 The root package, Python, Git and their runtime environment remain trusted. Git
 reads discard inherited `GIT_*` overrides and disable replacement objects. They
-require Git support for `--no-lazy-fetch`; unsupported versions and missing
+require Git 2.45 or newer for `--no-lazy-fetch` support (older Git, Ubuntu
+24.04's 2.43 included, refuses the option); unsupported versions and missing
 promised objects are refused without retrieval. These checks bind dependency
 inputs to selected commits; they do not provide process
 isolation against an actor controlling the trusted runtime.
@@ -576,8 +584,7 @@ The deposited scientific files and previous release tags are preserved.
 
 Double Fibre has a public source pin in the recorded gitlink specification.
 Probe VI's included MIT source tree is bound to the root commit. This
-release can therefore be installed with seven external submodules and its
-included source.
+checkout therefore uses seven external submodules and the two included source trees.
 
 `test_double_fibre_stitch.py` loads installed dependencies through the production
 adapter and runs eight named predicates with independent finite-fibre oracles.
