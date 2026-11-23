@@ -465,12 +465,13 @@ or universal identity.
 
 ## Execution and evidence
 
-`python -B tectonica.py` first validates seven external dependency gitlinks
-against HEAD and their clean checkouts. It also verifies the two clean, root-bound directories `layers/ProbeVI` and `layers/Crown2`. These thirteen bindings precede the eleven launcher children. `pinned_sources.py`
+`python -B tectonica.py` first validates eleven external dependency gitlinks
+against HEAD and their clean checkouts — the seven originals, the Delta E
+submodule (NC25-Delta-E) and the three Crown 2 source works. It also verifies the two clean, root-bound directories `layers/ProbeVI` and `layers/Crown2`. These thirteen bindings precede the eleven launcher children. `pinned_sources.py`
 executes the existing XIV/XV construction and its controls, followed by
 `identity_stitch.py`, `poa_stitch.py`, `recomposition_stitch.py`,
 `severance_stitch.py --teeth`, person_stitch.py, common_control_stitch.py, double_fibre_stitch.py and
-ncnc_stitch.py, followed by deltae_stitch.py. The fourth child executes its 16 checks before
+ncnc_stitch.py, followed by deltae_stitch.py and crown2_stitch.py. The fourth child executes its 16 checks before
 printing its report; the fifth runs eleven finite Severance checks; the sixth
 runs eight Person connection checks before reporting selected-route budgets.
 These three children also refuse when the number of checks actually executed
@@ -583,8 +584,9 @@ covers all eight connection checks; run it with `python -B` and separately with
 The deposited scientific files and previous release tags are preserved.
 
 Double Fibre has a public source pin in the recorded gitlink specification.
-Probe VI's included MIT source tree is bound to the root commit. This
-checkout therefore uses seven external submodules and the two included source trees.
+Probe VI and Crown 2 are included source trees bound to the root commit. This
+checkout therefore uses eleven external submodules and the two included source
+trees.
 
 `test_double_fibre_stitch.py` loads installed dependencies through the production
 adapter and runs eight named predicates with independent finite-fibre oracles.

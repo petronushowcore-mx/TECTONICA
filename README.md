@@ -227,9 +227,10 @@ The NCNC pair shares one DOI, one companion and one executable connection;
 the release number counts it as one work. Source bindings, connections and
 publication works are separate counts. The preceding composition with NCNC was released as v00.09.01 and retained in v00.09.02. The Delta E connection is additional to that published base.
 Nothing Is Solid, Part VIII is the conceptual companion to Severance; the essay has no separate executable connection.
-Nine local adapters, `identity_stitch.py`, `poa_stitch.py`,
+Ten local adapters, `identity_stitch.py`, `poa_stitch.py`,
 `recomposition_stitch.py`, `severance_stitch.py`, `person_stitch.py`,
-common_control_stitch.py, double_fibre_stitch.py, ncnc_stitch.py and deltae_stitch.py follow
+common_control_stitch.py, double_fibre_stitch.py, ncnc_stitch.py,
+deltae_stitch.py and crown2_stitch.py follow
 pinned_sources.py as eleven launcher children.
 
 ## Individual Viability Does Not Compose
@@ -325,29 +326,24 @@ or universal identity.
 Python 3.10 or newer and Git 2.45 or newer are required: the launcher calls
 `git --no-lazy-fetch`, and older Git refuses the option (Ubuntu 24.04 ships
 git 2.43). Python dependencies are standard-library only.
-The supplied `Spectrum-overlay` directory contains the local Delta E addition. From its
-parent directory, create a separate checkout of the base, add the overlay
-and record the combined tree in a local commit so the launcher can verify it.
+This branch is a release candidate on the public TECTONICA history. Clone it
+with its submodules and run the launcher directly:
 
 ```text
-git clone --no-checkout -c core.autocrlf=false https://github.com/petronushowcore-mx/TECTONICA.git Spectrum-local
-cd Spectrum-local
-git switch -c deltae-local 8fdd50badcae0bf810ef9967a64a18a7127f8d83
-git -c core.autocrlf=false submodule update --init --recursive
-python -c "import shutil; shutil.copytree('../Spectrum-overlay', '.', dirs_exist_ok=True)"
-git add -- README.md INTEGRATION.md tectonica.py deltae_stitch.py test_tectonica.py test_identity_stitch.py test_poa_stitch.py layers/DeltaE
-git commit -m "Integrate the finite Delta E connection"
+git -c core.autocrlf=false clone --recurse-submodules --branch release-deltae-crown2 https://github.com/petronushowcore-mx/TECTONICA.git
+cd TECTONICA
 python -B tectonica.py --check-only
 python -B tectonica.py
 python -B -O tectonica.py
 ```
 
-The launcher requires each external dependency to have the recorded commit
-and a clean working tree. The local Spectrum commit must track both
-`layers/ProbeVI` and `layers/DeltaE`. These directories share the Spectrum
-Git root. All nine source checks cover untracked and ignored files and
-refuse index flags that hide working files. The two root-bound checks cover
-only those directories. Use dedicated clean checkouts; keep results outside `layers/`.
+The launcher requires each submodule dependency to have the recorded commit
+and a clean working tree, including the new Delta E submodule and the three
+Crown 2 source works. The two root-bound directories `layers/ProbeVI` and
+`layers/Crown2` share the Spectrum Git root. All eleven source checks cover
+untracked and ignored files and refuse index flags that hide working files.
+The two root-bound checks cover only those directories. Use dedicated clean
+checkouts; keep results outside `layers/`.
 Once the dependencies are present, the launcher does not fetch or update them.
 Missing promised objects are refused without retrieval.
 Run only trusted checkouts: their Python code is executed.
@@ -367,7 +363,7 @@ clone made as above. In the archive, the local tests
 <details>
 <summary><strong>Reports, source loading and verification commands</strong></summary>
 
-A successful launch prints all ten source bindings and runs eleven children in
+A successful launch prints all thirteen source bindings and runs eleven children in
 order: `pinned_sources.py` runs XV's construction and controls, followed by
 `identity_stitch.py`, `poa_stitch.py`, `recomposition_stitch.py`,
 `severance_stitch.py --teeth`, person_stitch.py, common_control_stitch.py, double_fibre_stitch.py and
