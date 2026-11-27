@@ -15,31 +15,45 @@ import tectonica as app
 
 
 class Crown2EntryTests(unittest.TestCase):
-    def test_pin_refusal_precedes_crown2_imports(self):
-        program = """
+    def check_refusal_before_crown2_imports(self, fixture, message):
+        program = '''
 import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import crown2_stitch
 import tectonica
 
-with patch.object(tectonica, "checked_layers", side_effect=tectonica.Refusal("fixture pin refusal")):
-    status = crown2_stitch.main()
+fixture = sys.argv.pop()
+if fixture == "pins":
+    with patch.object(tectonica, "checked_layers", side_effect=tectonica.Refusal("fixture pin refusal")):
+        status = crown2_stitch.main()
+else:
+    with TemporaryDirectory() as directory:
+        deltae = Path(directory)
+        (deltae / "sources.json").write_text("[]", encoding="utf-8")
+        selected = {"DeltaE": (deltae, "d" * 40)}
+        with patch.object(tectonica, "checked_layers", return_value=selected) as pins:
+            status = crown2_stitch.main()
+        pins.assert_called_once_with(crown2_stitch.ROOT)
+
 print(",".join(sorted(name for name in sys.modules
                       if name == "layers.Crown2" or name.startswith("layers.Crown2."))))
 raise SystemExit(status)
-"""
-        result = subprocess.run([sys.executable, "-B", "-c", program], cwd=app.ROOT,
+'''
+        optimization = ["-" + "O" * sys.flags.optimize] if sys.flags.optimize else []
+        result = subprocess.run([sys.executable, "-B", *optimization, "-c", program, fixture], cwd=app.ROOT,
                                 capture_output=True, text=True, encoding="utf-8", timeout=15)
         self.assertEqual(result.returncode, 2, result.stderr)
-        self.assertEqual(result.stderr.strip(), "Crown 2: fixture pin refusal")
-        self.assertEqual(result.stdout.strip(), "", "Crown 2 loaded before the pin check")
+        self.assertEqual(result.stderr.strip(), "Crown 2: " + message)
+        self.assertEqual(result.stdout.strip(), "", "Crown 2 loaded before the source checks passed")
 
-    def test_layers_resolves_to_spectrum_package(self):
-        result = subprocess.run([sys.executable, "-B", "-c", "import layers; print(layers.__file__)"],
-                                cwd=app.ROOT, capture_output=True, text=True, encoding="utf-8", timeout=15)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(Path(result.stdout.strip()).resolve(), app.ROOT / "layers" / "__init__.py")
+    def test_pin_refusal_precedes_crown2_imports(self):
+        self.check_refusal_before_crown2_imports("pins", "fixture pin refusal")
+
+    def test_retained_source_refusal_precedes_crown2_imports(self):
+        self.check_refusal_before_crown2_imports("sources", "source binding population differs")
 
 
 class GitFsmonitorTests(unittest.TestCase):

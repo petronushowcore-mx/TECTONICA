@@ -21,6 +21,30 @@ else:
 ROOT = Path(os.environ.get("CROWN2_SPECTRUM_ROOT", Path(__file__).resolve().parents[2]))
 
 
+class EntryPointTests(unittest.TestCase):
+    def test_both_entry_points_load_spectrums_layers_package(self):
+        optimization = ["-" + "O" * sys.flags.optimize] if sys.flags.optimize else []
+        environment = dict(os.environ, PYTHONVERBOSE="1", PYTHONIOENCODING="utf-8")
+        expected = ROOT.resolve() / "layers" / "__init__.py"
+        source_message = "# code object from "
+        for entry in ("crown2_stitch.py", "tectonica.py"):
+            with self.subTest(entry=entry):
+                run = subprocess.run(
+                    [sys.executable, "-B", *optimization, entry], cwd=ROOT, env=environment,
+                    capture_output=True, encoding="utf-8", timeout=240,
+                )
+                self.assertEqual(run.returncode, 0, run.stderr[-4000:])
+                lines = run.stderr.splitlines()
+                # CPython reports the source of this regular package before its successful import.
+                sources = [previous.removeprefix(source_message) for previous, current in zip(lines, lines[1:])
+                           if current.startswith("import 'layers' # ")]
+                self.assertEqual([Path(source).resolve() for source in sources], [expected])
+                reports = [json.loads(line) for line in run.stdout.splitlines()
+                           if '"schema": "spectrum.crown2.v1"' in line]
+                self.assertEqual(len(reports), 1)
+                self.assertEqual(reports[0]["schema"], "spectrum.crown2.v1")
+
+
 class AdapterTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

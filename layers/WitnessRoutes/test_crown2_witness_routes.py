@@ -116,10 +116,16 @@ class NativeCrown2Tests(unittest.TestCase):
             with self.subTest(action=action):
                 with self.assertRaisesRegex(ValueError, "^CROWN2_ACTION$"):
                     self.evaluate(paths, action=action)
-        report = deepcopy(self.report)
-        del report["observer_reports"]["reports"]["mirrors"]["body"]["by_action"]["NEAR"]
-        with self.assertRaisesRegex(ValueError, "^CROWN2_ACTION$"):
-            self.evaluate(paths, report=report)
+        for layer in ("DeltaE", "Mirrors"):
+            with self.subTest(missing_from=layer):
+                report = deepcopy(self.report)
+                if layer == "DeltaE":
+                    actions = report["deltae"]["by_action"]
+                else:
+                    actions = report["observer_reports"]["reports"]["mirrors"]["body"]["by_action"]
+                del actions["NEAR"]
+                with self.assertRaisesRegex(ValueError, "^CROWN2_ACTION$"):
+                    self.evaluate(paths, report=report)
 
     def test_existing_sufficient_case(self):
         result = self.evaluate((("DeltaE", "witness"),), action="FAR")
