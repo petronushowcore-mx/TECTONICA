@@ -16,10 +16,9 @@
   <a href="#sources-and-license">Sources</a>
 </p>
 
-This overlay adds the finite Delta E connection to a checkout of Spectrum at
-commit `8fdd50badcae0bf810ef9967a64a18a7127f8d83`. The base checkout
-supplies the diagram above, the existing adapters and the pinned layers.
-See [Run](#run) to assemble and test the combined tree locally.
+This Spectrum tree connects Delta E, Crown 2 and witness routing on the
+Spectrum history rooted in the published base `8fdd50badcae0bf810ef9967a64a18a7127f8d83`.
+See [Run](#run) for the pinned checkout and validation commands.
 
 Tectonica Spectrum connects independently evolving NC2.5 work through explicit,
 executable constructions. Follow a supplied trajectory through nested
@@ -167,11 +166,15 @@ establish moral status or whole-system identity.
 
 The tenth launcher child, `deltae_stitch.py`, runs the finite Delta E example against the pinned Spectrum sources. The eleventh child, `crown2_stitch.py`, runs the Crown 2 observer over the PoA paths and the Delta E snapshot. In this example eight source layers supply ten active observation channels. Double Fibre and NCNC each supply two projections (a verdict and its evidence). XIV, XV, Identity, PoA, Person and Probe VI each supply one. Each report records its layer, projection, schema and view. Position deviations are measured from the arithmetic mean of the recorded positions.
 
-The observer report describes the pulse for the supplied actual history. The acting decision uses a one-step continuation. Person supplies the future budget predicate, and the other seven source layers supply present observations. The optional Delta E diagnostic channel is inactive. A two-ring contract admits a common move for both possible histories before the selector chooses from the mask. Continuous sampling and dynamic pulse scheduling are outside this example.
+The observer report describes the pulse for the supplied actual history. Person supplies the current ordered budget and the prefix-survival verdict on each modelled one-step continuation. The other seven source layers supply present observations. The optional Delta E diagnostic channel is inactive. The two-ring contract admits a common action across the compatible histories and declared outcomes before the selector chooses from the mask. A new forecast changes the continuation model. Narrowing under a fixed model concerns the histories compatible with an extended observed prefix. Continuous sampling and dynamic pulse scheduling are outside this example.
 
 Run `python -B deltae_stitch.py` for the acting mask and chosen action. Run `python -B deltae_stitch.py --observations` for the distinct observer reports. The finite example withholds the inner action on the hidden budget branch. With the declared crossing grant, its admitted outer action is `FAR`. The original eight-layer launcher module used by the recorded source loaders is read from Git revision `8fdd50badcae0bf810ef9967a64a18a7127f8d83`. A clone must contain that public Git object.
 
 The Delta E software is the [layers/DeltaE](layers/DeltaE/README.md) submodule, [NC25-Delta-E](https://github.com/petronushowcore-mx/NC25-Delta-E), under its [MIT licence](layers/DeltaE/LICENSE). The three Crown 2 works are pinned submodules under `layers/Crown2-*` and keep their own licences. Individual recorded upstream sources retain the terms in their [per-file notices](layers/DeltaE/self_observation/SOURCE-NOTICES.md).
+
+## Witness routes
+
+The [witness-routing adapter](layers/WitnessRoutes/README.md) uses the budget question and compatible roots from a Crown 2 observation. The caller supplies verified readings, permissions and exact charges. The adapter records the conclusions supported by those readings and the cost of obtaining them. Spectrum registers the result as an observer report for the same snapshot. Witness replacement requires an explicit grant for the generation change and an independent continuity verdict.
 
 ## Layers
 
@@ -405,8 +408,8 @@ python -B -m unittest -v test_tectonica test_ncnc_stitch
 python -B -O -m unittest -v test_tectonica test_ncnc_stitch
 ```
 
-The full Spectrum host test suite requires seven initialised, clean submodules and
-both tracked, clean source trees, `layers/ProbeVI` and `layers/DeltaE`.
+The full Spectrum host test suite requires eleven initialised, clean submodules and
+both tracked, clean source trees, `layers/ProbeVI` and `layers/Crown2`.
 Run the nine host test modules from the assembled Spectrum checkout:
 
 ```text
@@ -417,6 +420,8 @@ python -B -O -m unittest -v test_tectonica test_pinned_sources test_identity_sti
 For the Delta E integration itself, run `python -B deltae_stitch.py --observations`
 from the same checkout. The adapter compares all 32 recorded source files with
 the selected Spectrum inputs before emitting the ten observation records.
+
+Run `python -B -m unittest discover -s layers/WitnessRoutes -t .` for the witness-routing adapter and its checks against the native Crown 2 observation and Delta E selector.
 
 The copied recomposition mutations run with:
 

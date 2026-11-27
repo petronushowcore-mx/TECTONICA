@@ -64,7 +64,7 @@ class Evidence(NativeProjection):
 
 # Runtime sources and fixture inputs of the supported native profile, ordered
 # by repository-relative path. The host separately verifies its repository pins.
-PROFILE_SHA256 = "98055e7ca17a4c19335847ed8e3ad0140c797843c30b445fd418eabadce9292d"
+PROFILE_SHA256 = "de4789a1d655f2cf003aa9aad4e2c1ba2fe050d583a9a88468cc397572cb874b"
 
 
 def _native_directory(root: Path) -> Path:

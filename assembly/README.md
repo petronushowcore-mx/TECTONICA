@@ -1,4 +1,4 @@
-# Spectrum with the Delta E and Crown 2 layers
+# Spectrum with Delta E, Crown 2 and witness routes
 
 The root of this branch is the complete TECTONICA Spectrum host on the public
 history (`8fdd50b` and its ancestors). Its eleven submodules are pinned:
@@ -17,4 +17,9 @@ python -B tectonica.py
 The launcher takes its inputs from the pinned example. The
 [integration guide](../INTEGRATION.md) describes the host and its source
 checks. `Spectrum-overlay.sha256` uses paths relative to the repository root;
-it lists the files this branch adds to or changes over the base revision.
+it covers ordinary files added to or changed from the base revision, with the
+manifest itself omitted. Git records the submodule revisions independently.
+
+The [witness-routing adapter](../layers/WitnessRoutes/README.md) adds a finite
+observer projection for callers that have verified route readings. Its native
+acceptance tests use the same pinned Delta E and Crown 2 checkout.

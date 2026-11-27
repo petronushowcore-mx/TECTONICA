@@ -4,11 +4,13 @@
 
 The tenth launcher child, `deltae_stitch.py`, runs the finite Delta E example against the pinned Spectrum sources. The eleventh child, `crown2_stitch.py`, runs the Crown 2 observer over the PoA paths and the Delta E snapshot. In this example eight source layers supply ten active observation channels. Double Fibre and NCNC each supply two projections (a verdict and its evidence). XIV, XV, Identity, PoA, Person and Probe VI each supply one. Each report records its layer, projection, schema and view. Position deviations are measured from the arithmetic mean of the recorded positions.
 
-The observer report describes the pulse for the supplied actual history. The acting decision uses a one-step continuation. Person supplies the future budget predicate, and the other seven source layers supply present observations. The optional Delta E diagnostic channel is inactive. A two-ring contract admits a common move for both possible histories before the selector chooses from the mask. Continuous sampling and dynamic pulse scheduling are outside this example.
+The observer report describes the pulse for the supplied actual history. Person reports the current ordered budget and evaluates survival on each declared one-step continuation. The other seven source layers supply present observations. The optional Delta E diagnostic channel is inactive. A two-ring contract admits a common action across the compatible histories and declared outcomes before the selector chooses from the mask. A fixed model restricts the catalogue to histories that match the extended observed prefix. A new forecast requires recomputing the continuation model. Continuous sampling and dynamic pulse scheduling are outside this example.
 
 Run `python -B deltae_stitch.py` for the acting mask and chosen action. Run `python -B deltae_stitch.py --observations` for the distinct observer reports. The finite example withholds the inner action on the hidden budget branch. With the declared crossing grant, its admitted outer action is `FAR`. The original eight-layer launcher module used by the recorded source loaders is read from Git revision `8fdd50badcae0bf810ef9967a64a18a7127f8d83`. A clone must contain that public Git object.
 
 The Delta E software is included in [layers/DeltaE](layers/DeltaE/README.md) under its [MIT licence](layers/DeltaE/LICENSE). Individual recorded upstream sources retain the terms in their [per-file notices](layers/DeltaE/self_observation/SOURCE-NOTICES.md).
+
+The [witness-routing adapter](layers/WitnessRoutes/README.md) extends the native observation cycle when the caller supplies verified route inputs for that Crown 2 snapshot. The root launcher exercises the pinned Delta E and Crown 2 examples. Run the witness-routing suite to check the additional observer attachment and the separate checks on lineage evidence and replacement authority.
 
 ## Scope and limits
 
