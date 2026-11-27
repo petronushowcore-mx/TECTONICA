@@ -40,7 +40,7 @@ compatibility, and inspect verification relative to declared criteria.
 | **Person** | Exact ordered prefix budgets, final and whole survival, and the first crossing. |
 | **Delta E** | Reads ten projections from eight source layers and selects an admitted action common to the two example histories. |
 | **Crown 2** | Reads the PoA paths and the Delta E snapshot through three named observers and reports which properties each reading determines. |
-| **Crown 2 source works** | Mirrors of Whole Trajectories, The Thousand Year Warrior III and The Body They Are Building, Part IV — pinned as submodules at `5513da4`, `e378221` and `5642212`; Crown 2 reads and cites them. |
+| **Crown 2 source works** | Mirrors of Whole Trajectories, The Thousand Year Warrior III and The Body They Are Building, Part IV are pinned at `5513da4`, `e378221` and `5642212`. The launcher checks their revisions and entry files. Crown 2 reports fixed citations to these works. |
 
 The animation is a moving construction schematic. Identity's violet **η**
 travels across the two substrate planes; PoA receives a separate observation
@@ -174,7 +174,7 @@ The Delta E software is the [layers/DeltaE](layers/DeltaE/README.md) submodule, 
 
 ## Witness routes
 
-The [witness-routing adapter](layers/WitnessRoutes/README.md) uses the budget question and compatible roots from a Crown 2 observation. The caller supplies verified readings, permissions and exact charges. The adapter records the conclusions supported by those readings and the cost of obtaining them. Spectrum registers the result as an observer report for the same snapshot. Witness replacement requires an explicit grant for the generation change and an independent continuity verdict.
+The [witness-routing adapter](layers/WitnessRoutes/README.md) uses the budget question and compatible roots from a Crown 2 observation. The caller supplies verified readings, permissions and exact charges. Calling `attach_witness_observation` explicitly registers the result as an observer report for the same snapshot, including the cost of obtaining the readings. The standard launcher runs the Delta E and Crown 2 examples. Witness replacement requires an explicit grant for the generation change and an independent continuity verdict.
 
 ## Layers
 

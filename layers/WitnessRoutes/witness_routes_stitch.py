@@ -47,8 +47,16 @@ def receive(scope, readings, allowed, approved_generations, budget, deadline):
     spent, elapsed = Fraction(0), 0
     if not readings:
         raise ValueError("EMPTY_RECORD")
+    try:
+        generations = tuple(approved_generations)
+    except TypeError as error:
+        raise ValueError("READ_APPROVED_GENERATIONS") from error
+    if any(type(generation) is not int for generation in generations):
+        raise ValueError("READ_APPROVED_GENERATIONS")
+    approved = frozenset(generations)
     for reading in readings:
-        if reading.scope != scope or reading.generation not in approved_generations:
+        if (reading.scope != scope or type(reading.generation) is not int
+                or reading.generation not in approved):
             raise ValueError("READ_SCOPE")
         if len(reading.path) < 2 or reading.path[-1] != scope.recipient:
             raise ValueError("RECEIVER")

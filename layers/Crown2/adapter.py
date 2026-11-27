@@ -14,6 +14,7 @@ from pathlib import Path
 import stat
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 from typing import Literal, TypedDict
 
 
@@ -67,11 +68,14 @@ class Evidence(NativeProjection):
 PROFILE_SHA256 = "de4789a1d655f2cf003aa9aad4e2c1ba2fe050d583a9a88468cc397572cb874b"
 
 
-def _native_directory(root: Path) -> Path:
+def _stage_native_profile(root: Path, destination: Path) -> None:
+    """Stage the exact buffers used to check the native profile digest."""
     root = root.resolve(strict=True)
     source = root / "layers" / "DeltaE" / "self_observation"
     if source.resolve(strict=True) != source or not source.is_dir():
         raise ValueError("unexpected native layer path")
+    if destination.resolve().is_relative_to(source):
+        raise ValueError("native profile staging directory is inside the source tree")
     seal = hashlib.sha256()
     for path in sorted(source.rglob("*"), key=lambda p: p.relative_to(source).as_posix()):
         rel = path.relative_to(source)
@@ -81,13 +85,16 @@ def _native_directory(root: Path) -> Path:
         if path.is_symlink() or attrs & stat.FILE_ATTRIBUTE_REPARSE_POINT:
             raise ValueError("linked native source: " + rel.as_posix())
         if path.is_file() and path.suffix.lower() != ".md":
+            body = path.read_bytes()
             name = rel.as_posix().encode("utf-8")
             seal.update(len(name).to_bytes(4, "big"))
             seal.update(name)
-            seal.update(hashlib.sha256(path.read_bytes()).digest())
+            seal.update(hashlib.sha256(body).digest())
+            target = destination / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(body)
     if seal.hexdigest() != PROFILE_SHA256:
         raise ValueError("unsupported native profile bytes")
-    return source
 
 
 def _pair(value: Fraction) -> list[int]:
@@ -184,16 +191,16 @@ def _collect(build, assess, permit_takeover: bool):
 
 
 def _worker(root: Path, permit_takeover: bool) -> Evidence:
-    native = _native_directory(root)
-    # Bypass ambient/stale bytecode caches for the source-authenticated import.
-    sys.pycache_prefix = str(Path(__file__).resolve())
-    sys.path.insert(0, str(native))
-    sys.path.append(str(Path(__file__).resolve().parents[2]))
-    import spectrum_observation
-    from layers.Crown2.observer_reports import emit_observer_reports
-    bounded, projection = _collect(spectrum_observation.budget.build,
-                                   spectrum_observation.assess_example, permit_takeover)
-    return {**projection, "observer_reports": emit_observer_reports(bounded, projection)}
+    with TemporaryDirectory(prefix="spectrum-native-") as directory:
+        native = Path(directory)
+        _stage_native_profile(root, native)
+        sys.path.insert(0, str(native))
+        sys.path.append(str(Path(__file__).resolve().parents[2]))
+        import spectrum_observation
+        from layers.Crown2.observer_reports import emit_observer_reports
+        bounded, projection = _collect(spectrum_observation.budget.build,
+                                       spectrum_observation.assess_example, permit_takeover)
+        return {**projection, "observer_reports": emit_observer_reports(bounded, projection)}
 
 
 def capture(spectrum_root: Path, *, permit_takeover: bool = True) -> Evidence:

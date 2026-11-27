@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
@@ -24,11 +25,12 @@ class ObserverReportTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
-def native_test(host):
+def native_test(host, profile):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
     from layers.Crown2 import adapter, observer_reports as product
 
-    sys.path.insert(0, str(adapter._native_directory(host)))
+    adapter._stage_native_profile(host, profile)
+    sys.path.insert(0, str(profile))
     import cycle
     import spectrum_observation
 
@@ -99,6 +101,7 @@ def native_test(host):
 
 if __name__ == "__main__":
     if len(sys.argv) == 3 and sys.argv[1] == "--native-test":
-        native_test(Path(sys.argv[2]))
+        with TemporaryDirectory() as directory:
+            native_test(Path(sys.argv[2]), Path(directory))
     else:
         unittest.main()

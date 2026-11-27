@@ -5,6 +5,7 @@ from fractions import Fraction as F
 from pathlib import Path
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
@@ -148,12 +149,12 @@ class SelectorBoundaryTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
-def native_selector_test(root):
+def native_selector_test(root, profile):
     from layers.Crown2 import adapter, observer_reports
     from layers.Crown2.crown2 import budget_observation
 
-    sys.pycache_prefix = str(Path(__file__).resolve())
-    sys.path.insert(0, str(adapter._native_directory(root)))
+    adapter._stage_native_profile(root, profile)
+    sys.path.insert(0, str(profile))
     import cycle
     import hybrid
     from observation import DomainError
@@ -242,6 +243,7 @@ def native_selector_test(root):
 
 if __name__ == "__main__":
     if len(sys.argv) == 3 and sys.argv[1] == "--native-selector":
-        native_selector_test(Path(sys.argv[2]))
+        with TemporaryDirectory() as directory:
+            native_selector_test(Path(sys.argv[2]), Path(directory))
     else:
         unittest.main()

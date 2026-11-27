@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
@@ -110,9 +111,10 @@ class AdapterTests(unittest.TestCase):
                 touched.append(path)
                 return data + b" "
             return data
-        with patch.object(Path, "read_bytes", new=changed):
+        with (TemporaryDirectory() as directory,
+              patch.object(Path, "read_bytes", new=changed)):
             with self.assertRaisesRegex(ValueError, "unsupported native profile bytes"):
-                adapter._native_directory(ROOT)
+                adapter._stage_native_profile(ROOT, Path(directory))
         self.assertEqual(len(touched), 1)
 
     def test_non_boolean_permission_fails_before_running_native(self):
@@ -123,21 +125,27 @@ class AdapterTests(unittest.TestCase):
 
 
 def _count_native_entries(root):
-    native = adapter._native_directory(root)
-    identified = {
-        (str(native / "native_budget_bridge.py"), "build"),
-        (str(native / "spectrum_observation.py"), "assess_example"),
-    }
+    entries = {"build": "native_budget_bridge.py", "assess_example": "spectrum_observation.py"}
     calls = []
+
     def watch(frame, event, arg):
-        if event == "call" and (frame.f_code.co_filename, frame.f_code.co_name) in identified:
-            calls.append(Path(frame.f_code.co_filename).name + ":" + frame.f_code.co_name)
-    sys.setprofile(watch)
-    try:
-        adapter._worker(root, True)
-    finally:
-        sys.setprofile(None)
-    print(json.dumps(calls))
+        code = frame.f_code
+        if event == "call" and code.co_name in entries:
+            path = Path(code.co_filename)
+            if path.name == entries[code.co_name]:
+                calls.append((path, code.co_name))
+
+    with patch.object(adapter, "_stage_native_profile", wraps=adapter._stage_native_profile) as stage:
+        sys.setprofile(watch)
+        try:
+            adapter._worker(root, True)
+        finally:
+            sys.setprofile(None)
+    stage.assert_called_once()
+    snapshot = stage.call_args.args[1]
+    if any(path.parent != snapshot for path, _ in calls):
+        raise AssertionError("native entries must execute from the verified profile")
+    print(json.dumps([path.name + ":" + name for path, name in calls]))
 
 
 if __name__ == "__main__":

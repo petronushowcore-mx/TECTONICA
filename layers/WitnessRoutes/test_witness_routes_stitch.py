@@ -71,6 +71,18 @@ class WitnessRoutesTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "READ_PERMISSION"):
             self.read(edges=edges)
 
+    def test_generations_require_exact_integers(self):
+        reading = replace(self.a, generation=1)
+        self.assertEqual(self.read((reading,), generations={1})[0], ((reading.path, reading.value),))
+        for invalid in (True, 1.0, F(1)):
+            with self.subTest(generation=invalid):
+                with self.assertRaisesRegex(ValueError, "^READ_SCOPE$"):
+                    self.read((replace(reading, generation=invalid),), generations={1})
+                with self.assertRaisesRegex(ValueError, "^READ_APPROVED_GENERATIONS$"):
+                    self.read((reading,), generations={invalid})
+        with self.assertRaisesRegex(ValueError, "^READ_APPROVED_GENERATIONS$"):
+            self.read((reading,), generations=None)
+
     def test_incompatible_record(self):
         record, _, _ = self.read((replace(self.a, value=2),))
         with self.assertRaisesRegex(ValueError, "INCOMPATIBLE_RECORD"):
