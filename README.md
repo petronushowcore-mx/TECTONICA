@@ -204,10 +204,11 @@ they are not five Spectrum levels.
 external module. Its [Spectrum observation](https://github.com/petronushowcore-mx/NC25OL/tree/main/examples/spectrum_observation) and [source-release](https://github.com/petronushowcore-mx/NC25OL/tree/main/examples/spectrum_release) examples cover the finite XIV/XV composition and keep observation results separate from release authority.
 
 The NCNC formal/bridge pair, added in v00.09.01, joins through one executable
-connection. Seven `layers/` entries are
-Git submodules, while `layers/ProbeVI` is an ordinary tracked MIT source tree
-pinned by the TECTONICA root commit. Severance uses a local adapter.
-The seven committed gitlinks fix the external dependency versions; `.gitmodules`
+connection. Eleven `layers/` entries are
+Git submodules, while `layers/ProbeVI` and `layers/Crown2` are ordinary tracked
+source trees pinned by the TECTONICA root commit. These thirteen source bindings
+are checked before the launcher children run. Severance uses a local adapter.
+The eleven committed gitlinks fix the external dependency versions; `.gitmodules`
 gives their source URLs. Dependencies are not selected from
 moving branch tips at launch. The original IE adapter remains in XV. This
 repository's `identity_stitch.py` implements the schedule composition;
@@ -275,8 +276,8 @@ and these projections are TECTONICA's construction, not a claim imported from
 *Individual Viability Does Not Compose*. No accounting-graph-to-controlled-plant mapping is introduced.
 
 This release includes the MIT companion at `layers/ProbeVI/harness/probe_vi.py`.
-Its source is an ordinary tracked tree pinned by the TECTONICA root commit,
-with seven other dependencies pinned by external gitlinks.
+Its source and the included Crown 2 tree are pinned by the TECTONICA root commit;
+eleven external dependencies are pinned by gitlinks.
 `common_control_stitch.py` is the seventh sequential launcher child. A proved
 canonical obstruction is a successful scientific result and returns zero
 alongside the two positive witnesses. Source refusal or an unestablished
@@ -347,6 +348,8 @@ Crown 2 source works. The two root-bound directories `layers/ProbeVI` and
 untracked and ignored files and refuse index flags that hide working files.
 The two root-bound checks cover only those directories. Use dedicated clean
 checkouts; keep results outside `layers/`.
+For a verified release run and a JSON evidence record, use the
+[release receipt command](assembly/README.md#release-run-receipt).
 Once the dependencies are present, the launcher does not fetch or update them.
 Missing promised objects are refused without retrieval.
 Run only trusted checkouts: their Python code is executed.

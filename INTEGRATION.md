@@ -396,8 +396,8 @@ and these projections are TECTONICA's construction, not a claim imported from
 *Individual Viability Does Not Compose*. No accounting-graph-to-controlled-plant mapping is introduced.
 
 This release includes the MIT companion at `layers/ProbeVI/harness/probe_vi.py`.
-Its source is an ordinary tracked tree pinned by the TECTONICA root commit,
-with seven other dependencies pinned by external gitlinks.
+Its source and the included Crown 2 tree are pinned by the TECTONICA root commit;
+eleven external dependencies are pinned by gitlinks.
 `common_control_stitch.py` is the seventh sequential launcher child. A proved
 canonical obstruction is a successful scientific result and returns zero
 alongside the two positive witnesses. Source refusal or an unestablished

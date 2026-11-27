@@ -37,7 +37,7 @@ def verify_sources(root, selected, manifest, historical_blob):
             if row['revision']!=BASE:
                 raise ValueError('unknown base for source '+str(file))
             # Two fixture loaders import the original eight-layer module by name.
-            # Its historical bytes are distinct from the new nine-layer launcher.
+            # Its historical bytes are distinct from the current launcher.
             host=historical_blob(BASE,'tectonica.py') if str(path)=='tectonica.py' else (root/path).read_bytes()
             checked.add('ProbeVI' if str(path).startswith('layers/ProbeVI/') else 'Spectrum')
         else:

@@ -20,6 +20,22 @@ checks. `Spectrum-overlay.sha256` uses paths relative to the repository root;
 it covers ordinary files added to or changed from the base revision, with the
 manifest itself omitted. Git records the submodule revisions independently.
 
+## Release run receipt
+
+From a clean checkout with all pinned dependencies present, run:
+
+```sh
+python -B release_run.py --receipt ../spectrum-release.json
+```
+
+The command makes a temporary checkout from local Git sources, verifies its
+root files against the commit, checks all layer pins, and runs the ordinary
+launcher in that checkout. It checks the snapshot again before writing the new
+receipt. The receipt records the checked Spectrum file hashes, the thirteen
+layer bindings, interpreter version, launcher arguments, exit status and SHA-256
+of the exact stdout and stderr bytes. Specify a new receipt path outside the
+checkout. An exit code of zero in the receipt records a successful launch.
+
 The [witness-routing adapter](../layers/WitnessRoutes/README.md) adds a finite
 observer projection for callers that have verified route readings. Its native
 acceptance tests use the same pinned Delta E and Crown 2 checkout.

@@ -29,9 +29,10 @@ BREAKS = (
      'if marker != "C_BOOLEAN_DOMAIN":\n            checks.append(marker)'),
 )
 # One identifier-renaming positive control and a same-site reachability control.
+REACH_REFUSAL = "COMMON_CONTROL_REACH_AUDIT_NAMES"
 CONTROLS = (
     ("SURVIVE", "app", "names = tuple(rows)", "identifiers = tuple(rows)"),
-    ("REACH", "app", "names = tuple(rows)", "names = None"),
+    ("REACH", "app", "names = tuple(rows)", f"raise tectonica.Refusal({REACH_REFUSAL!r})"),
 )
 
 def copied(module, body):
@@ -109,10 +110,9 @@ def main():
             status, record = run_case(index, optimized)
             if expected == "SURVIVE":
                 good = status == 0 and record.get("first_red") is None and record.get("check_count") == 9
-            elif expected == "REACH":
-                good = status != 0 and ("first_red" in record or "crash" in record)
             else:
-                good = status == 1 and record.get("first_red") == expected
+                first_red = REACH_REFUSAL if expected == "REACH" else expected
+                good = status == 1 and record.get("first_red") == first_red
             if not good:
                 raise RuntimeError("MUTATION_UNPROVED: " + expected + " " + str(record))
             executed += 1

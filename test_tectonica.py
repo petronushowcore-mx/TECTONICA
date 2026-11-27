@@ -1,5 +1,6 @@
 """Mocked launch-contract tests and one real local Git fsmonitor regression."""
 from contextlib import redirect_stderr, redirect_stdout
+from hashlib import sha256
 import io
 import os
 from pathlib import Path
@@ -12,6 +13,7 @@ THIRTEEN_LAYERS = ("XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleF
 from unittest.mock import patch
 
 import tectonica as app
+import release_run
 
 
 class Crown2EntryTests(unittest.TestCase):
@@ -93,6 +95,40 @@ class GitFsmonitorTests(unittest.TestCase):
             self.assertEqual(app.git_bytes(root, *status), b"", "T_FSMONITOR_CLEAN")
             readme.write_bytes(b"Changed benign README with a different length.\n")
             self.assertEqual(app.git_bytes(root, *status), b" M README.md\n", "T_FSMONITOR_DIRTY")
+
+
+class ReleaseReceiptTests(unittest.TestCase):
+    def test_inventory_binds_exact_worktree_bytes_to_git(self):
+        with tempfile.TemporaryDirectory(prefix="tectonica-release-test-") as directory:
+            root = Path(directory).resolve()
+            app.git(root, "init", "--quiet", "--template=")
+            source = root / "fixture.py"
+            original = b"# recorded fixture\n"
+            source.write_bytes(original)
+            app.git(root, "add", "--", source.name)
+            app.git(root, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                    "-c", "commit.gpgsign=false", "-c", "core.hooksPath=" + str(root / ".git" / "hooks"),
+                    "commit", "--quiet", "-m", "Record release fixture")
+            revision = app.git(root, "rev-parse", "HEAD")
+            self.assertEqual(release_run.source_inventory(root, revision),
+                             {source.name: sha256(original).hexdigest()})
+
+            source.write_bytes(b"# changed fixture\n")
+            with self.assertRaisesRegex(app.Refusal, r"^RELEASE_SOURCE_BYTES: fixture\.py$"):
+                release_run.source_inventory(root, revision)
+
+    def test_existing_receipt_is_refused_before_checking_sources(self):
+        with tempfile.TemporaryDirectory(prefix="tectonica-receipt-test-") as directory:
+            parent = Path(directory).resolve()
+            root = parent / "checkout"
+            receipt = parent / "release.json"
+            original = b'{"existing": true}\n'
+            receipt.write_bytes(original)
+            with patch.object(release_run, "checked_layers") as checks:
+                with self.assertRaisesRegex(app.Refusal, "^RELEASE_RECEIPT_PATH:"):
+                    release_run.run_release(root, receipt)
+                checks.assert_not_called()
+            self.assertEqual(receipt.read_bytes(), original)
 
 
 class LaunchTests(unittest.TestCase):

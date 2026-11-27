@@ -1,4 +1,4 @@
-"""Run pinned XIV/XV, Identity, PoA, recomposition, Severance, Person, common-control, Double Fibre, NCNC, Delta E, Crown 2 and the three Crown 2 source works."""
+"""Verify Spectrum's source bindings, including the Crown 2 source works, and run the eleven integration commands."""
 import argparse
 import os
 from pathlib import Path
@@ -9,6 +9,7 @@ import sys
 ROOT = Path(__file__).resolve().parent
 LAYERS = ("XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleFibre", "NCNC", "DeltaE", "Crown2",
           "Crown2-Mirrors", "Crown2-WarriorIII", "Crown2-BodyIV")
+ROOT_BOUND_LAYERS = frozenset(("ProbeVI", "Crown2"))
 
 
 class Refusal(Exception):
@@ -43,17 +44,18 @@ def checked_layers(root):
         relative = "layers/" + name
         record = git(root, "ls-tree", "HEAD", "--", relative)
         parts = record.split()
-        kind = ["040000", "tree"] if name in ("ProbeVI", "Crown2") else ["160000", "commit"]
+        root_bound = name in ROOT_BOUND_LAYERS
+        kind = ["040000", "tree"] if root_bound else ["160000", "commit"]
         if (len(parts) != 4 or parts[0:2] != kind
                 or not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", parts[2])
                 or parts[3] != relative):
             raise Refusal("PIN_REQUIRED: " + name)
-        expected = git(root, "rev-parse", "HEAD") if name in ("ProbeVI", "Crown2") else parts[2]
+        expected = git(root, "rev-parse", "HEAD") if root_bound else parts[2]
         if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", expected):
             raise Refusal("PIN_REQUIRED: " + name)
         directory = root / relative
-        repository = root if name in ("ProbeVI", "Crown2") else directory
-        scope = ["--", relative] if name in ("ProbeVI", "Crown2") else []
+        repository = root if root_bound else directory
+        scope = ["--", relative] if root_bound else []
         if not directory.is_dir():
             raise Refusal("DEPENDENCY_MISSING: " + name)
         if Path(git(directory, "rev-parse", "--show-toplevel")).resolve() != repository:
