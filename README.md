@@ -362,9 +362,9 @@ exclusion. The launcher verifies its bindings through Git, so in an extracted
 archive both `--check-only` and the launch refuse with status 2: outside any
 repository with `TECTONICA: REFUSED GIT_FAILED: … not a git repository`, inside
 another repository with `TECTONICA: REFUSED PROJECT_ROOT_REQUIRED`. Launch a
-clone made as above. In the archive, the local tests
-`python -B -m unittest -v test_tectonica test_ncnc_stitch` and
-`python -B probe_vi.py` in `layers/ProbeVI/harness` run without Git.
+clone made as above. The archive tests `python -B -m unittest -v test_tectonica
+test_ncnc_stitch` also require Git. The standalone `python -B probe_vi.py`
+in `layers/ProbeVI/harness` runs without Git.
 
 <details>
 <summary><strong>Reports, source loading and verification commands</strong></summary>

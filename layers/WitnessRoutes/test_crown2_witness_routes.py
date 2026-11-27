@@ -50,9 +50,11 @@ class ObservedFibreTests(unittest.TestCase):
         self.assertIsNone(determined["observed_mixed_pair"])
         with self.assertRaisesRegex(ValueError, "INCOMPATIBLE_RECORD"):
             evaluate(3)
-        projections["d"][path] = None
-        with self.assertRaisesRegex(ValueError, "CROWN2_ROUTE_PROJECTION"):
-            evaluate(1)
+        for invalid in (None, True, 1.0, F(1)):
+            with self.subTest(projected_value=invalid):
+                projections["d"][path] = invalid
+                with self.assertRaisesRegex(ValueError, "^CROWN2_ROUTE_PROJECTION$"):
+                    evaluate(1)
 
 
 class NativeCrown2Tests(unittest.TestCase):

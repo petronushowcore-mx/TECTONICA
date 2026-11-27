@@ -117,6 +117,56 @@ class ReleaseReceiptTests(unittest.TestCase):
             with self.assertRaisesRegex(app.Refusal, r"^RELEASE_SOURCE_BYTES: fixture\.py$"):
                 release_run.source_inventory(root, revision)
 
+    def test_stage_accepts_a_configured_clone_remote_name(self):
+        with tempfile.TemporaryDirectory(prefix="tectonica-clone-test-") as directory:
+            parent = Path(directory).resolve()
+            root, home, snapshot = (parent / name for name in ("source", "home", "snapshot"))
+            root.mkdir()
+            home.mkdir()
+            (home / ".gitconfig").write_text("[clone]\n\tdefaultRemoteName = upstream\n",
+                                             encoding="utf-8")
+            with patch.dict(os.environ, {"HOME": str(home), "USERPROFILE": str(home),
+                                         "XDG_CONFIG_HOME": str(home / ".config")}):
+                self.assertEqual(app.git(root, "config", "--global", "--get",
+                                         "clone.defaultRemoteName"), "upstream")
+                app.git(root, "init", "--quiet", "--template=")
+                app.git(root, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                        "-c", "commit.gpgsign=false", "commit", "--quiet", "--allow-empty",
+                        "-m", "Record snapshot fixture")
+                revision = app.git(root, "rev-parse", "HEAD")
+                with patch.object(release_run, "BASE", revision):
+                    release_run.stage(root, snapshot, revision, {})
+            self.assertEqual(app.git(snapshot, "rev-parse", "HEAD"), revision)
+            self.assertEqual(app.git(snapshot, "remote"), "")
+
+    def test_receipt_write_refusal_preserves_both_child_streams(self):
+        with tempfile.TemporaryDirectory(prefix="tectonica-receipt-test-") as directory:
+            parent = Path(directory).resolve()
+            root, receipt = parent / "checkout", parent / "release.json"
+            child = subprocess.CompletedProcess([], 0, b"fixture stdout\n", b"fixture stderr\n")
+            stdout, stderr = io.BytesIO(), io.BytesIO()
+            output = io.TextIOWrapper(stdout, encoding="utf-8", newline="\n", write_through=True)
+            errors = io.TextIOWrapper(stderr, encoding="utf-8", newline="\n", write_through=True)
+            open_path = Path.open
+
+            def refuse_receipt(path, mode="r", *args, **kwargs):
+                if path == receipt and mode == "xb":
+                    raise PermissionError("fixture receipt denied")
+                return open_path(path, mode, *args, **kwargs)
+
+            with patch.multiple(release_run, ROOT=root, checked_layers=lambda _: {},
+                                require_clean_root=lambda _: None, git=lambda *_: "fixture-pin",
+                                stage=lambda *_: None, source_inventory=lambda *_: {}), \
+                    patch.object(release_run.subprocess, "run", return_value=child) as launch, \
+                    patch.object(Path, "open", refuse_receipt), \
+                    redirect_stdout(output), redirect_stderr(errors):
+                self.assertEqual(release_run.main(["--receipt", str(receipt)]), 2)
+            launch.assert_called_once()
+            self.assertEqual(stdout.getvalue(), child.stdout)
+            self.assertEqual(stderr.getvalue(), child.stderr +
+                             b"SPECTRUM RELEASE: REFUSED fixture receipt denied\n")
+            self.assertFalse(receipt.exists())
+
     def test_existing_receipt_is_refused_before_checking_sources(self):
         with tempfile.TemporaryDirectory(prefix="tectonica-receipt-test-") as directory:
             parent = Path(directory).resolve()

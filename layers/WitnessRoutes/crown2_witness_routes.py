@@ -35,7 +35,7 @@ def budget_witness(report, *, scope, action, readings, allowed, approved_generat
     """Refine one Delta E budget question using verified reads and modelled channels.
 
     route_observations has one complete channel projection per native compatible
-    root. Its entries are route-to-value mappings. It shares the native case IDs.
+    root. Its entries map routes to exact integers and share the native case IDs.
     The recorder supplies the measured readings and a bound scope independently.
     """
     observed_scope = scope_from_crown2(
@@ -62,9 +62,10 @@ def budget_witness(report, *, scope, action, readings, allowed, approved_generat
     paths = tuple(path for path, _ in record)
     projection = {}
     for history, observed in route_observations.items():
-        if any(observed.get(path) is None for path in paths):
+        values = tuple(observed.get(path) for path in paths)
+        if any(type(value) is not int for value in values):
             raise ValueError("CROWN2_ROUTE_PROJECTION")
-        projection[history] = tuple(observed[path] for path in paths)
+        projection[history] = values
     sufficiency = fibre_sufficiency(
         Channel(history_class, projection), Channel(history_class, targets))
     received_values = tuple(value for _, value in record)

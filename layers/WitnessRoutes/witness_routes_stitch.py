@@ -58,6 +58,8 @@ def receive(scope, readings, allowed, approved_generations, budget, deadline):
         if (reading.scope != scope or type(reading.generation) is not int
                 or reading.generation not in approved):
             raise ValueError("READ_SCOPE")
+        if type(reading.value) is not int:
+            raise ValueError("READ_VALUE")
         if len(reading.path) < 2 or reading.path[-1] != scope.recipient:
             raise ValueError("RECEIVER")
         for edge in zip(reading.path, reading.path[1:]):
@@ -79,7 +81,8 @@ def receive(scope, readings, allowed, approved_generations, budget, deadline):
 def possible_answers(cases, record):
     """Filter a fixed model catalogue using entire atomic route-and-value entries."""
     answers = frozenset(target for observation, target in cases
-                        if all(path in observation and observation[path] == value
+                        if all(path in observation and type(value) is int
+                               and type(observation[path]) is int and observation[path] == value
                                for path, value in record))
     if not answers:
         raise ValueError("INCOMPATIBLE_RECORD")

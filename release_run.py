@@ -30,7 +30,7 @@ def require_clean_root(root):
 
 def clone_at(source, target, revision):
     git(source, *LOCAL_PROTOCOL, "clone", "--quiet", "--depth=1", "--no-tags", "--no-checkout",
-        "--no-recurse-submodules", "--template=", "-c", "core.autocrlf=false",
+        "--no-recurse-submodules", "--origin", "origin", "--template=", "-c", "core.autocrlf=false",
         source.as_uri(), str(target))
     git(target, "-c", "core.hooksPath=" + str(target / ".git" / "hooks"),
         "checkout", "--quiet", "--detach", "--no-recurse-submodules", revision)
@@ -97,6 +97,9 @@ def run_release(root, receipt):
         command = ["-B", *flags, "tectonica.py"]
         result = subprocess.run([sys.executable, *command], cwd=snapshot, env=environment,
                                 capture_output=True, check=False)
+        # Preserve output even when post-run checks or receipt creation fail.
+        sys.stdout.buffer.write(result.stdout)
+        sys.stderr.buffer.write(result.stderr)
         require_clean_root(snapshot)
         if (git(snapshot, "rev-parse", "HEAD") != revision
                 or layer_pins(checked_layers(snapshot)) != pins
@@ -118,8 +121,6 @@ def run_release(root, receipt):
     body = (json.dumps(record, indent=2, sort_keys=True) + "\n").encode("utf-8")
     with receipt.open("xb") as handle:
         handle.write(body)
-    sys.stdout.buffer.write(result.stdout)
-    sys.stderr.buffer.write(result.stderr)
     return result.returncode
 
 
