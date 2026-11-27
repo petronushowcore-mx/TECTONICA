@@ -64,13 +64,16 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(denied["rows"], self.capture["rows"])
         self.assertEqual(denied["historical_transport"], "unknown")
 
-    def test_normal_entry_operations_are_each_called_once(self):
+    def test_worker_reads_entries_and_fixtures_from_the_verified_profile(self):
         optimization = ["-" + "O" * sys.flags.optimize] if sys.flags.optimize else []
         probe = subprocess.run([sys.executable, "-I", "-B", "-S", *optimization,
-                                str(Path(__file__).resolve()), "--count-native-entries", str(ROOT)],
+                                str(Path(__file__).resolve()), "--trace-native-capture", str(ROOT)],
                                check=True, capture_output=True)
-        self.assertEqual(json.loads(probe.stdout),
+        trace = json.loads(probe.stdout)
+        self.assertEqual(trace["entries"],
                          ["native_budget_bridge.py:build", "spectrum_observation.py:assess_example"])
+        self.assertTrue(trace["opened_fixture"])
+        self.assertEqual(trace["source_opens"], [])
         self.assertEqual(self.capture["future_native_calls"], {"Person": 4})
         self.assertEqual(len(self.capture["initial_native_calls"]), 8)
         self.assertEqual(set(self.capture["initial_native_calls"].values()), {1})
@@ -124,9 +127,24 @@ class AdapterTests(unittest.TestCase):
             run.assert_not_called()
 
 
-def _count_native_entries(root):
+def _trace_native_capture(root):
     entries = {"build": "native_budget_bridge.py", "assess_example": "spectrum_observation.py"}
+    source = root.resolve() / "layers" / "DeltaE" / "self_observation"
     calls = []
+    opened = set()
+    snapshot = None
+    stage_profile = adapter._stage_native_profile
+
+    def stage_checked_profile(host, destination):
+        nonlocal snapshot
+        stage_profile(host, destination)
+        snapshot = destination.resolve()
+
+    def trace_open(event, args):
+        # Capture only opens made after the profile digest has passed.
+        if (snapshot is not None and event == "open"
+                and isinstance(args[0], (str, bytes))):
+            opened.add(Path(os.fsdecode(args[0])).resolve())
 
     def watch(frame, event, arg):
         code = frame.f_code
@@ -135,21 +153,27 @@ def _count_native_entries(root):
             if path.name == entries[code.co_name]:
                 calls.append((path, code.co_name))
 
-    with patch.object(adapter, "_stage_native_profile", wraps=adapter._stage_native_profile) as stage:
+    sys.addaudithook(trace_open)
+    with patch.object(adapter, "_stage_native_profile", side_effect=stage_checked_profile) as stage:
         sys.setprofile(watch)
         try:
             adapter._worker(root, True)
         finally:
             sys.setprofile(None)
     stage.assert_called_once()
-    snapshot = stage.call_args.args[1]
-    if any(path.parent != snapshot for path, _ in calls):
+    if snapshot is None or any(path.parent.resolve() != snapshot for path, _ in calls):
         raise AssertionError("native entries must execute from the verified profile")
-    print(json.dumps([path.name + ":" + name for path, name in calls]))
+    fixture = snapshot / "test_sources" / "double_fibre" / "sources.json"
+    print(json.dumps({
+        "entries": [path.name + ":" + name for path, name in calls],
+        "opened_fixture": fixture in opened,
+        "source_opens": sorted(path.relative_to(source).as_posix()
+                               for path in opened if path.is_relative_to(source)),
+    }))
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 3 and sys.argv[1] == "--count-native-entries":
-        _count_native_entries(Path(sys.argv[2]))
+    if len(sys.argv) == 3 and sys.argv[1] == "--trace-native-capture":
+        _trace_native_capture(Path(sys.argv[2]))
     else:
         unittest.main()
