@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/layers.gif" alt="Moving XIV and XV planes with a transverse identity witness η, PoA observation, Common-Control Compatibility and Double Fibre panels, finite recomposition and Severance, ordered Person budgets, NCNC contextual assurance, the Delta E rings beside the stack and the Crown 2 observer" width="980">
+  <img src="assets/layers.webp" alt="Moving XIV and XV planes with a transverse identity witness η, PoA observation, Common-Control Compatibility and Double Fibre panels, finite recomposition and Severance, ordered Person budgets, NCNC contextual assurance, the Delta E rings beside the stack and the Crown 2 observer" width="980">
 </p>
 
 <p align="center">
