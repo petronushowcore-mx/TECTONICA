@@ -7,10 +7,6 @@ import sys
 # The host refuses a dirty layer tree, ignored files included; a run without -B must not write __pycache__ into it.
 sys.dont_write_bytecode = True
 
-from layers.Crown2.adapter import capture
-from layers.Crown2.composition import compose
-from layers.Crown2.poa_paths import warrior_path_report
-
 ROOT = Path(__file__).resolve().parent
 
 
@@ -23,6 +19,11 @@ def observe(root, permit_takeover=True):
     source_rows = json.loads((selected["DeltaE"][0] / "sources.json").read_bytes())
     deltae_stitch.verify_sources(root, selected, source_rows,
                                  lambda rev, path: tectonica.git_bytes(root, "show", rev + ":" + path))
+
+    from layers.Crown2.adapter import capture
+    from layers.Crown2.composition import compose
+    from layers.Crown2.poa_paths import warrior_path_report
+
     paths = warrior_path_report(poa_stitch, poa_stitch.load_sources(root))
     evidence = capture(root, permit_takeover=permit_takeover)
     result = compose(paths, evidence)

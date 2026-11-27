@@ -42,8 +42,12 @@ def budget_witness(report, *, scope, action, readings, allowed, approved_generat
         report, lineage=scope.lineage, scale=scope.scale, recipient=scope.recipient)
     if scope != observed_scope:
         raise ValueError("CROWN2_EPOCH")
-    row = report["deltae"]["by_action"][action]
-    mirrors = report["observer_reports"]["reports"]["mirrors"]["body"]["by_action"][action]
+    deltae_actions = report["deltae"]["by_action"]
+    mirrors_actions = report["observer_reports"]["reports"]["mirrors"]["body"]["by_action"]
+    if not isinstance(action, str) or action not in deltae_actions or action not in mirrors_actions:
+        raise ValueError("CROWN2_ACTION")
+    row = deltae_actions[action]
+    mirrors = mirrors_actions[action]
     targets = row["budget_survives_by_root"]
     if (targets != mirrors["budget_survives_by_root"]
             or any(type(value) is not bool for value in targets.values())

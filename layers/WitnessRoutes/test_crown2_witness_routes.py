@@ -110,6 +110,17 @@ class NativeCrown2Tests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "CROWN2_HISTORY_CLASS"):
             self.evaluate((coarse,), route_observations={"actual": {coarse: 0}})
 
+    def test_action_must_name_a_row_in_both_reports(self):
+        paths = (("DeltaE", "witness"),)
+        for action in ("STAY", []):
+            with self.subTest(action=action):
+                with self.assertRaisesRegex(ValueError, "^CROWN2_ACTION$"):
+                    self.evaluate(paths, action=action)
+        report = deepcopy(self.report)
+        del report["observer_reports"]["reports"]["mirrors"]["body"]["by_action"]["NEAR"]
+        with self.assertRaisesRegex(ValueError, "^CROWN2_ACTION$"):
+            self.evaluate(paths, report=report)
+
     def test_existing_sufficient_case(self):
         result = self.evaluate((("DeltaE", "witness"),), action="FAR")
         self.assertEqual(result["possible_budget_verdicts"], [True])

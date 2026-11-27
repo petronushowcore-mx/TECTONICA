@@ -4,6 +4,7 @@ import io
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -11,6 +12,34 @@ THIRTEEN_LAYERS = ("XIV", "XV", "Identity", "PoA", "Person", "ProbeVI", "DoubleF
 from unittest.mock import patch
 
 import tectonica as app
+
+
+class Crown2EntryTests(unittest.TestCase):
+    def test_pin_refusal_precedes_crown2_imports(self):
+        program = """
+import sys
+from unittest.mock import patch
+
+import crown2_stitch
+import tectonica
+
+with patch.object(tectonica, "checked_layers", side_effect=tectonica.Refusal("fixture pin refusal")):
+    status = crown2_stitch.main()
+print(",".join(sorted(name for name in sys.modules
+                      if name == "layers.Crown2" or name.startswith("layers.Crown2."))))
+raise SystemExit(status)
+"""
+        result = subprocess.run([sys.executable, "-B", "-c", program], cwd=app.ROOT,
+                                capture_output=True, text=True, encoding="utf-8", timeout=15)
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertEqual(result.stderr.strip(), "Crown 2: fixture pin refusal")
+        self.assertEqual(result.stdout.strip(), "", "Crown 2 loaded before the pin check")
+
+    def test_layers_resolves_to_spectrum_package(self):
+        result = subprocess.run([sys.executable, "-B", "-c", "import layers; print(layers.__file__)"],
+                                cwd=app.ROOT, capture_output=True, text=True, encoding="utf-8", timeout=15)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(Path(result.stdout.strip()).resolve(), app.ROOT / "layers" / "__init__.py")
 
 
 class GitFsmonitorTests(unittest.TestCase):
