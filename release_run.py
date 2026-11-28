@@ -122,17 +122,29 @@ def run_release(root, receipt):
         "stderr_sha256": sha256(result.stderr).hexdigest(),
     }
     body = (json.dumps(record, indent=2, sort_keys=True) + "\n").encode("utf-8")
-    handle = receipt.open("xb")  # exclusive: an existing receipt is refused, never replaced
+    publish_receipt(receipt, body)
+    return result.returncode
+
+
+def publish_receipt(receipt, body):
+    """Write the receipt beside its path, then publish it with one link that never replaces.
+
+    The final path appears only complete: os.link refuses an existing destination, and a
+    process interrupted before the link leaves at most the sibling file. The sibling is
+    removed after the link and after any failure once it exists.
+    """
+    sibling = receipt.with_name(".%s.%d.tmp" % (receipt.name, os.getpid()))
+    handle = sibling.open("xb")  # exclusive: a sibling this call did not create is never touched
     try:
         try:
             handle.write(body)
+            handle.flush()
+            os.fsync(handle.fileno())
         finally:
             handle.close()
-    except BaseException:
-        # This call created the file, so a failed write must not leave the path occupied.
-        receipt.unlink(missing_ok=True)
-        raise
-    return result.returncode
+        os.link(sibling, receipt)  # FileExistsError if a receipt is already there
+    finally:
+        sibling.unlink(missing_ok=True)
 
 
 def main(argv=None):

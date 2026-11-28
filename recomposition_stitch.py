@@ -103,6 +103,26 @@ def routes(graph):
     return tuple(completed)
 
 
+def is_route(graph, path):
+    """Whether path is one of routes(graph), decided on the path alone.
+
+    A route starts at the start vertex, reaches the goal only at its end, takes one existing
+    edge per step and spends at most the horizon. Spans are positive, so the total span
+    bounds every prefix. No other route is enumerated.
+    """
+    validate(graph)
+    if type(path) is not tuple or len(path) < 2 or path[0] != graph.start or path[-1] != graph.goal:
+        return False
+    if graph.goal in path[:-1]:
+        return False
+    spans = {(e.source, e.target): e.span for e in graph.edges}
+    try:
+        steps = [spans[step] for step in zip(path, path[1:])]
+    except (KeyError, TypeError):
+        return False
+    return sum(steps) <= graph.horizon
+
+
 def functional(graph):
     return any(cost < graph.capacity for _, cost, _ in routes(graph))
 

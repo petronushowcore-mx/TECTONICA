@@ -56,7 +56,8 @@ def report(probe, f):
                     "common_witness": None, "basis": "Probe VI primary §3 plus T4 identities; all admissible controls"}
         # T6 proves its specific stationary controls, not a generic plant theorem.
         source_controls = probe.check_negative_controls(base)
-        rates = probe.rates(base, f.x0, f.controls[0], b=f.b)
+        # The velocity of this fixture's own plant: its drift matrix and input vector.
+        rates = probe.rates(replace(base, a=f.a, b=f.b), f.x0, f.controls[0], b=f.b)
         feasible = all(probe.dot(row, f.x0) + h <= 0 for row, h in zip(f.h_rows, f.h))
         if rates != (Q(0), Q(0), Q(0)) or not feasible:
             return {"status": "NOT_ESTABLISHED", "reason": "stationary shared witness not certified"}

@@ -39,7 +39,7 @@ class BudgetObservationTests(unittest.TestCase):
         self.assertEqual(near["observer_relative_to_permitted"], "equivalent")
         self.assertIs(near["observer_view"]["sufficient"], False)
 
-    def test_grant_changes_decision_independently_of_conditional_budget(self):
+    def test_supplied_decision_leaves_conditional_rows_unchanged(self):
         data = example()
         with_grant = budget_observation(data)
         data.update(selected=None, permitted_actions=[])

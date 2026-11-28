@@ -67,7 +67,7 @@ class Evidence(NativeProjection):
 # Runtime sources and fixture inputs of the supported native profile, ordered
 # by repository-relative path. The host separately verifies its repository pins.
 # A Delta E revision that changes a non-Markdown file under self_observation needs the new digest.
-PROFILE_SHA256 = "274fe015d55252941bb2c3fb8f989c34d9a40f84960b8513573214f300192f7e"
+PROFILE_SHA256 = "e6ce48725855e758a4a41171d7555e7cb93226877f44f4409cab6faeea51cffb"
 
 
 def _stage_native_profile(root: Path, destination: Path) -> None:

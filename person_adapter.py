@@ -9,7 +9,7 @@ class Refusal(ValueError):
 
 def project(graph, path, recomposition, person):
     recomposition.validate(graph)
-    if type(path) is not tuple or path not in tuple(p for p, _, _ in recomposition.routes(graph)):
+    if type(path) is not tuple or not recomposition.is_route(graph, path):
         raise Refusal("COMPLETE_SELECTED_ROUTE")
     trace = tuple(person.Window(w.cost, w.span) for w in recomposition.trace_of(graph, path))
     person.validate(trace)

@@ -40,7 +40,7 @@ compatibility, and inspect verification relative to declared criteria.
 | **Person** | Exact ordered prefix budgets, final and whole survival, and the first crossing. |
 | **Delta E** | Reads ten projections from eight source layers and selects an admitted action common to the two example histories. |
 | **Crown 2** | Reads the PoA paths and the Delta E snapshot through three named observers and reports which properties each reading determines. |
-| **Crown 2 source works** | Mirrors of Whole Trajectories, The Thousand Year Warrior III and The Body They Are Building, Part IV are pinned at `5513da4`, `e378221` and `5642212`. The launcher checks their revisions and entry files. Crown 2 reports fixed citations to these works. |
+| **Crown 2 source works** | Mirrors of Whole Trajectories, The Thousand-Year Warrior III and The Body They Are Building, Part IV are pinned at `5513da4`, `e378221` and `5642212`. The launcher checks their revisions and entry files. Crown 2 reports fixed citations to these works. |
 
 The animation is a moving construction schematic. Identity's violet **η**
 travels across the two substrate planes; PoA receives a separate observation
@@ -400,9 +400,10 @@ The Delta E adapter compares each Spectrum file that `layers/DeltaE/sources.json
 records with the file in the working tree; only the root `tectonica.py` is
 compared with the historical base commit. A byte change to one of those files,
 comments and verification tools included, stops `deltae_stitch.py` and
-`crown2_stitch.py` with `host/retained source mismatch` until the match is
-restored. Keeping such a change requires an updated retained copy in Delta E
-and an updated Delta E pin in Spectrum.
+`crown2_stitch.py` until the match is restored: with `host/retained source
+mismatch`, or, for an uncommitted change under the root-bound `layers/ProbeVI`,
+earlier with `DEPENDENCY_DIRTY: ProbeVI`. Keeping such a change requires an
+updated retained copy in Delta E and an updated Delta E pin in Spectrum.
 
 The root package, Python, Git and their runtime environment must be trusted.
 Git commands ignore inherited `GIT_*` overrides and replacement objects. This
@@ -532,7 +533,7 @@ Individual Viability Does Not Compose: [10.17605/OSF.IO/WFBX6](https://doi.org/1
 [MIT licence](layers/ProbeVI/LICENSE), and is pinned by the root commit.
 The Double Fibre of Verification: [10.17605/OSF.IO/Z9E5N](https://doi.org/10.17605/OSF.IO/Z9E5N).
 NCNC formal/bridge pair: [10.17605/OSF.IO/NC9WH](https://doi.org/10.17605/OSF.IO/NC9WH).
-Delta E: [NC25-Delta-E](https://github.com/petronushowcore-mx/NC25-Delta-E), pinned at `d098217`.
+Delta E: [NC25-Delta-E](https://github.com/petronushowcore-mx/NC25-Delta-E), pinned at `5cb6be2`.
 Mirrors of Whole Trajectories: [repository](https://github.com/petronushowcore-mx/Crown-2-Mirrors_of_whole_trajectories), pinned at `5513da4`.
 The Thousand-Year Warrior III, or The Gathering Point: [10.17605/OSF.IO/UJNKM](https://doi.org/10.17605/OSF.IO/UJNKM).
 The Body They Are Building — Part IV: [10.17605/OSF.IO/NWRKC](https://doi.org/10.17605/OSF.IO/NWRKC).

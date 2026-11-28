@@ -119,7 +119,9 @@ def main():
             print(expected + " " + ("optimized" if optimized else "normal"))
     if executed != 26:
         raise RuntimeError("MUTATION_EXECUTED_COUNT: " + str(executed))
-    print("COMMON_CONTROL_MUTATIONS: 26/26")
+    # The 26 runs per launch: one baseline and the BREAKS and CONTROLS cases, in each mode.
+    print("COMMON_CONTROL_RUNS: 26/26 (%d mutation detections, %d control runs, 2 baselines)"
+          % (2 * len(BREAKS), 2 * len(CONTROLS)))
     return 0
 
 if __name__ == "__main__":

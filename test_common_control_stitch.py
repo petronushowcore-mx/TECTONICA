@@ -90,6 +90,23 @@ class CommonControlTests(unittest.TestCase):
         self.assertEqual(result, {"status": "NOT_ESTABLISHED", "reason": "canonical premises differ from Probe VI"},
                          "C_CANONICAL_PREMISES")
 
+    def test_stationary_witness_reads_the_fixture_drift(self):
+        from dataclasses import replace
+        probe, adapter = app.load(self.selected), app.adapter
+        declared = adapter.fixtures(probe)
+        zero, aligned = declared[1], declared[2]
+        self.assertEqual(adapter.report(probe, zero)["status"], "CONCRETE_COMMON_WITNESS")
+        self.assertEqual(adapter.report(probe, aligned)["status"], "CONCRETE_COMMON_WITNESS")
+        # A declared zero fixture whose first drift row also reads x2: at x0 = (0, -1, 0)
+        # with control 0 its own A x + B u is (-1, 0, 0), so x0 is not stationary.
+        first = (zero.a[0][0], zero.a[0][1] + 1, zero.a[0][2])
+        moved = replace(zero, a=(first,) + zero.a[1:])
+        self.assertEqual(adapter.local_viability(probe, moved), (True, True), "C_MOVED_DRIFT_LOCAL")
+        with patch.object(adapter, "fixtures", return_value=(declared[0], moved, aligned)):
+            result = adapter.report(probe, moved)
+        self.assertEqual(result, {"status": "NOT_ESTABLISHED", "reason": "stationary shared witness not certified"},
+                         "C_STATIONARY_FIXTURE_DRIFT")
+
     def test_typed_index_and_independent_target(self):
         probe, poa = app.load(self.selected), app.load_poa(self.selected)
         rows = app.catalogue(probe)

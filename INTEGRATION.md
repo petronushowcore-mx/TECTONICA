@@ -315,9 +315,12 @@ weighted mean are distinct outputs. Both use exact posterior weights; the
 weighted logarithms are computed and summed at 80 significant decimal digits
 and rounded to binary64 once. Each difference `ln q − ln n` of a posterior
 `n/q` is taken with at least as many extra digits as `q` has, plus ten, so a probability close to
-1 keeps its contribution. An exact entropy below `2^-1075`, about 2.5e-324 and
+1 keeps its contribution. A computed entropy below `2^-1075`, about 2.5e-324 and
 half the smallest positive binary64 value, therefore prints as `0.0`, while the exact
-posterior still lists every completion. The exact posterior is printed with Python's
+posterior still lists every completion. The value is rounded twice, to 80 digits and
+then to binary64, so an exact value within about one part in 10^79 of the midpoint
+between two binary64 values, such as a prior-weighted mean just below `2^-1075`,
+can round to the other one. The exact posterior is printed with Python's
 integer-to-string conversion, which CPython limits to 4300 digits by default
 (`sys.set_int_max_str_digits`); a prior whose posterior needs longer integers is
 outside the supported inputs. Reconstruction is an inverse on the entire
@@ -329,7 +332,10 @@ witness preservation remains a separate output, not a whole-system identity clai
 
 `person_stitch.py` loads the pinned `person_harness.py` through the same verified
 source-buffer loader used by the existing connections. `person_adapter.py`
-requires a complete selected route from the recomposition graph, flattens its
+requires a complete selected route from the recomposition graph, checked on the
+route itself: it starts at the start vertex, reaches the goal only at its end,
+takes existing edges and spends at most the horizon; no other route is
+enumerated. It flattens the route's
 edge traces in route order and constructs one `Person.Window(cost, span)` per
 existing window. Costs remain exact nonnegative rational numbers; spans remain
 the supplied positive integers. A folded edge retains its constituent windows.

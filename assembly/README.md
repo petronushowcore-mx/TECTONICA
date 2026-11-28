@@ -38,7 +38,12 @@ checkout. An exit code of zero in the receipt records a successful launch.
 The launcher output includes absolute paths under the temporary checkout, so
 the stream hashes identify the bytes of that one launch and differ between two
 honest launches; compare repeated launches by their source hashes, layer
-bindings and exit status. A receipt write that fails leaves no file behind.
+bindings and exit status. The receipt is written to a sibling file
+`.<name>.<pid>.tmp` and published with a hard link, which never replaces an
+existing file, so the receipt path holds either nothing or a complete receipt. A
+write that fails inside the process removes the sibling; a process stopped
+during the write can leave the sibling, never a partial receipt. The receipt
+directory must support hard links.
 
 The [witness-routing adapter](../layers/WitnessRoutes/README.md) adds a finite
 observer projection for callers that have verified route readings. Its native

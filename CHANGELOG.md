@@ -13,7 +13,7 @@ and the witness routes to the composition of v00.09.02, and binds release runs
 to verified snapshots.
 
 - Delta E joins as the `layers/DeltaE` submodule, pinned to the published
-  NC25-Delta-E at `d098217c2bcc9cd0ba45cc6f3ccef5894a225c76`. The tenth
+  NC25-Delta-E at `5cb6be22615e572c232ce608d9131d5d0d997c32`. The tenth
   launcher child, `deltae_stitch.py`, runs the finite Delta E example.
 - The Crown 2 observer is the root-bound `layers/Crown2` tree. The eleventh
   launcher child, `crown2_stitch.py`, runs it over the PoA paths and the Delta E
@@ -24,14 +24,17 @@ to verified snapshots.
 - `layers/WitnessRoutes` adds a finite observer projection for callers that
   have verified route readings. Its report names the reading scope (lineage,
   epoch, scale and recipient) and the witness generation of each reading.
-- The PoA submodule moves to `ff0fbbba7b6725c9025443d91ff6f04193cc9235`. Its
+- The PoA submodule moves to `acb93e1226570d71b5375066c6f0ded2181ba815`. Its
   seam audit requires the enumerated typed words to be distinct and complete
   at every length, lifts every history to exactly one occurrence per position
-  `k`, carrying schema `k` from time `k` to `k + 1`, and checks that the
-  emission computed from the membership word equals the uninterrupted verdict
-  on every enumerated history. The audit keeps its 29 named checks and its
-  certificate byte for byte, and writes the certificate atomically. Its bundle
-  gate applies seven mutations and one negative control.
+  `k`, carrying schema `k` from time `k` to `k + 1` and read field by field,
+  checks that the emission computed from the membership word equals the
+  uninterrupted verdict on every enumerated history, and that each recorded
+  seam carries its own membership bit in order. The audit keeps its 29 named
+  checks and its certificate byte for byte, and writes the certificate
+  atomically. Its bundle gate drops an inherited `PYTHONOPTIMIZE`, checks the
+  optimisation level of its runs and applies nine mutations and one negative
+  control.
 - The Delta E adapter compares each Spectrum file that Delta E records with
   the working tree, except the root `tectonica.py`. A change to one of those
   files stops the
@@ -47,14 +50,19 @@ to verified snapshots.
   Severance entropy is computed from the exact posterior at 80 significant
   decimal digits and rounded to binary64 once. Each difference `ln q − ln n`
   is taken with at least as many extra digits as `q` has, plus ten, so a completion whose
-  posterior is close to 1 keeps its contribution. An exact entropy below
-  `2^-1075`, half the smallest positive binary64 value, prints as `0.0`, and
-  the exact posterior still lists every completion. The canonical
-  common-control obstruction is checked on the fixture's own data, and the
-  unsupported-fixture check also submits an undeclared fixture that only the
-  declaration can refuse. The `full_profile` check compares the projection
-  with the documented fields. The two mutation runners accept the
-  deletion control only on the adapter's own `TEETH_COUNT` refusal.
+  posterior is close to 1 keeps its contribution. A computed entropy below
+  `2^-1075`, half the smallest positive binary64 value, prints as `0.0`; an
+  exact value within about one part in 10^79 of the midpoint between two
+  binary64 values can round to the other one. The exact posterior still lists every
+  completion. The canonical
+  common-control obstruction and the stationary common witness are checked on
+  the fixture's own data, and the unsupported-fixture check also submits an
+  undeclared fixture that only the declaration can refuse. The `full_profile`
+  check compares the projection with the documented fields. The Common Control
+  breaker reports its 26 runs as 20 mutation detections, 4 control runs and 2
+  baselines. The two mutation runners accept the deletion control only on the
+  adapter's own `TEETH_COUNT` refusal. The Person adapter checks the selected
+  route on the route itself instead of enumerating every route of the graph.
 - The launcher tests check the exact ordered list of the eleven child
   commands. The release receipt tests read back the stream hashes of a written
   receipt and stage a release whose historical commit differs from the release
@@ -65,7 +73,8 @@ to verified snapshots.
 - `release_run.py` requires a clean root, makes a temporary checkout from local
   Git sources, verifies it against the commit, runs the launcher there and
   writes a receipt with the checked file hashes, the thirteen layer bindings
-  and the hashes of the exact output.
+  and the hashes of the exact output. The receipt is written to a sibling file
+  and published with a hard link that never replaces an existing file.
 - Git 2.45 or newer is required.
 - The README cover shows the new composition.
 - The composition connects thirteen published works through thirteen source

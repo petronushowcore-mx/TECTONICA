@@ -88,7 +88,7 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(denied["rows"], self.capture["rows"])
         self.assertEqual(denied["historical_transport"], "unknown")
 
-    def test_worker_reads_entries_and_fixtures_from_the_verified_profile(self):
+    def test_worker_reads_the_verified_profile_and_makes_the_declared_native_calls(self):
         optimization = ["-" + "O" * sys.flags.optimize] if sys.flags.optimize else []
         probe = subprocess.run([sys.executable, "-I", "-B", "-S", *optimization,
                                 str(Path(__file__).resolve()), "--trace-native-capture", str(ROOT)],

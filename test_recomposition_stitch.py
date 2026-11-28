@@ -36,6 +36,45 @@ class RecompositionTests(unittest.TestCase):
         self.assertEqual(app.routes(data["graph"]), (((0, 1, 2, 3, 4), F(4, 3), 4),))
         self.assertEqual(data["source_provenance"], self.base.provenance)
 
+    def test_route_membership_matches_enumeration(self):
+        # is_route decides membership without enumerating; on every vertex word up to two
+        # steps past the horizon it must agree with membership in routes(graph).
+        from itertools import product
+        from random import Random
+        generator, vertices = Random(20261128), (0, 1, 2, 3, 4)
+        compared = listed_routes = 0
+        for _ in range(24):
+            edges = []
+            for u, v in product(vertices, repeat=2):
+                if generator.random() < 0.35:
+                    span, cost = generator.choice((1, 2)), F(generator.randrange(4))
+                    edges.append(app.Edge(u, v, cost, span, (app.Window(cost, span),)))
+            graph = app.Graph(vertices, tuple(edges), F(2), 0, 4, generator.randrange(1, 5))
+            listed = {path for path, _, _ in app.routes(graph)}
+            listed_routes += len(listed)
+            for length in range(1, graph.horizon + 3):
+                for path in product(vertices, repeat=length):
+                    self.assertEqual(app.is_route(graph, path), path in listed,
+                                     ("R_ROUTE_EQUIVALENCE", graph.horizon, path))
+                    compared += 1
+        self.assertGreater(listed_routes, 0, "R_ROUTES_PRESENT")
+        self.assertGreater(compared, listed_routes, "R_NON_ROUTES_PRESENT")
+
+    def test_selected_route_is_checked_without_enumerating_routes(self):
+        import person_adapter
+        # Every step costs nothing and spans one tick; from the two middle vertices either
+        # middle vertex or the goal follows, so horizon 60 has 2**60 - 1 routes. The edge
+        # out of the goal adds no route, since a route stops at its first arrival.
+        pairs = ((0, 3), (0, 1), (0, 2), (1, 1), (1, 2), (1, 3), (2, 1), (2, 2), (2, 3), (3, 1))
+        wide = app.Graph((0, 1, 2, 3), tuple(app.Edge(u, v, F(0), 1, (app.Window(F(0), 1),)) for u, v in pairs),
+                         F(1), 0, 3, 60)
+        person = SimpleNamespace(Window=lambda cost, span: (cost, span), validate=lambda trace: None)
+        with patch.object(app, "routes", side_effect=AssertionError("R_ENUMERATED")):
+            self.assertTrue(app.is_route(wide, (0, 3)), "R_DIRECT_SELECTED")
+            self.assertFalse(app.is_route(wide, (0, 3, 1, 3)), "R_GOAL_ONLY_AT_END")
+            self.assertEqual(person_adapter.project(wide, (0, 3), app, person), ((F(0), 1),),
+                             "R_PROJECT_WITHOUT_ENUMERATION")
+
     def test_source_edges(self):
         self.upper.E.add((0, 4))
         with self.assertRaisesRegex(app.Refusal, "^SOURCE_EDGE_SET$"):

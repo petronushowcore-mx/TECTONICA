@@ -212,7 +212,9 @@ class ReleaseReceiptTests(unittest.TestCase):
             open_path = Path.open
 
             def refuse_receipt(path, mode="r", *args, **kwargs):
-                if path == receipt and mode == "xb":
+                # The receipt is written to a sibling first; denying that file denies the receipt.
+                if path.parent == receipt.parent and path.name.startswith("." + receipt.name + ".") \
+                        and mode == "xb":
                     raise PermissionError("fixture receipt denied")
                 return open_path(path, mode, *args, **kwargs)
 
@@ -251,23 +253,79 @@ class ReleaseReceiptTests(unittest.TestCase):
 
             def full_volume(path, mode="r", *args, **kwargs):
                 handle = open_path(path, mode, *args, **kwargs)
-                return FullVolume(handle) if path == receipt and mode == "xb" else handle
+                return FullVolume(handle) if path.parent == parent and mode == "xb" else handle
 
-            def launch(opener):
-                output = io.TextIOWrapper(io.BytesIO(), encoding="utf-8", newline="\n", write_through=True)
-                errors = io.TextIOWrapper(io.BytesIO(), encoding="utf-8", newline="\n", write_through=True)
-                with patch.multiple(release_run, ROOT=root, checked_layers=lambda _: {},
-                                    require_clean_root=lambda _: None, git=lambda *_: "fixture-pin",
-                                    stage=lambda *_: None, source_inventory=lambda *_: {}), \
-                        patch.object(release_run.subprocess, "run", return_value=child), \
-                        patch.object(Path, "open", opener), \
-                        redirect_stdout(output), redirect_stderr(errors):
-                    return release_run.main(["--receipt", str(receipt)])
-
-            self.assertEqual(launch(full_volume), 2)
+            self.assertEqual(self.launch_release(root, receipt, child, full_volume), 2)
             self.assertFalse(receipt.exists(), "T_RECEIPT_PATH_FREED")
-            self.assertEqual(launch(open_path), 0, "T_RECEIPT_RETRY_WRITES")
+            self.assertEqual(sorted(p.name for p in parent.iterdir() if p.name.startswith("." + receipt.name)),
+                             [], "T_RECEIPT_NO_SIBLING")
+            self.assertEqual(self.launch_release(root, receipt, child, open_path), 0, "T_RECEIPT_RETRY_WRITES")
             self.assertEqual(json.loads(receipt.read_bytes())["exit_code"], 0, "T_RECEIPT_RETRY_WRITES")
+
+    @staticmethod
+    def launch_release(root, receipt, child, opener):
+        """Run release_run.main with the staging steps replaced and Path.open given by opener."""
+        output = io.TextIOWrapper(io.BytesIO(), encoding="utf-8", newline="\n", write_through=True)
+        errors = io.TextIOWrapper(io.BytesIO(), encoding="utf-8", newline="\n", write_through=True)
+        with patch.multiple(release_run, ROOT=root, checked_layers=lambda _: {},
+                            require_clean_root=lambda _: None, git=lambda *_: "fixture-pin",
+                            stage=lambda *_: None, source_inventory=lambda *_: {}), \
+                patch.object(release_run.subprocess, "run", return_value=child), \
+                patch.object(Path, "open", opener), \
+                redirect_stdout(output), redirect_stderr(errors):
+            return release_run.main(["--receipt", str(receipt)])
+
+    def test_interrupted_receipt_write_leaves_no_receipt(self):
+        # A process that dies inside the write runs no cleanup. The final path must still be
+        # absent, so that a retry at the same path can write the receipt.
+        script = "\n".join((
+            "import os, subprocess, sys",
+            "from pathlib import Path",
+            "from unittest.mock import patch",
+            "import release_run",
+            "receipt = Path(sys.argv[1])",
+            "child = subprocess.CompletedProcess([], 0, b'fixture stdout', b'fixture stderr')",
+            "open_path = Path.open",
+            "class Killed:",
+            "    def __init__(self, handle):",
+            "        self.handle = handle",
+            "    def write(self, data):",
+            "        self.handle.write(data[:7])",
+            "        self.handle.flush()",
+            "        os._exit(91)",
+            "def opener(path, mode='r', *args, **kwargs):",
+            "    handle = open_path(path, mode, *args, **kwargs)",
+            "    return Killed(handle) if path.parent == receipt.parent and mode == 'xb' else handle",
+            "with patch.multiple(release_run, ROOT=receipt.parent / 'checkout', checked_layers=lambda _: {},",
+            "                    require_clean_root=lambda _: None, git=lambda *_: 'fixture-pin',",
+            "                    stage=lambda *_: None, source_inventory=lambda *_: {}), \\",
+            "        patch.object(release_run.subprocess, 'run', return_value=child), \\",
+            "        patch.object(Path, 'open', opener):",
+            "    release_run.main(['--receipt', str(receipt)])",
+            "os._exit(0)",
+        ))
+        with tempfile.TemporaryDirectory(prefix="tectonica-receipt-test-") as directory:
+            parent = Path(directory).resolve()
+            root, receipt = parent / "checkout", parent / "release.json"
+            killed = subprocess.run([sys.executable, "-B", "-c", script, str(receipt)],
+                                    cwd=Path(release_run.__file__).resolve().parent,
+                                    stdin=subprocess.DEVNULL, capture_output=True, timeout=120)
+            self.assertEqual(killed.returncode, 91, killed.stderr.decode("utf-8", "replace"))
+            self.assertFalse(receipt.exists(), "T_RECEIPT_INTERRUPTED_ABSENT")
+            self.assertTrue(any(p.name.startswith("." + receipt.name + ".") for p in parent.iterdir()),
+                            "T_RECEIPT_INTERRUPTED_IN_WRITE")
+            child = subprocess.CompletedProcess([], 0, b"fixture stdout\n", b"fixture stderr\n")
+            self.assertEqual(self.launch_release(root, receipt, child, Path.open), 0, "T_RECEIPT_INTERRUPTED_RETRY")
+            self.assertEqual(json.loads(receipt.read_bytes())["exit_code"], 0, "T_RECEIPT_INTERRUPTED_RETRY")
+
+    def test_second_publisher_is_refused(self):
+        with tempfile.TemporaryDirectory(prefix="tectonica-receipt-test-") as directory:
+            receipt = Path(directory).resolve() / "release.json"
+            release_run.publish_receipt(receipt, b"first\n")
+            with self.assertRaises(FileExistsError, msg="T_RECEIPT_SECOND_PUBLISHER_REFUSED"):
+                release_run.publish_receipt(receipt, b"second\n")
+            self.assertEqual(receipt.read_bytes(), b"first\n", "T_RECEIPT_FIRST_KEPT")
+            self.assertEqual([p.name for p in receipt.parent.iterdir()], ["release.json"], "T_RECEIPT_ONLY_FILE")
 
     def test_receipt_path_loop_is_a_named_refusal(self):
         with tempfile.TemporaryDirectory(prefix="tectonica-receipt-test-") as directory:

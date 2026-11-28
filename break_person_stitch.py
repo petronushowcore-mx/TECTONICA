@@ -16,7 +16,7 @@ MUTATIONS = (
      "tuple(reversed(recomposition.trace_of(graph, path)))"),
     ("ORDERED_WINDOWS", "for w in recomposition.trace_of(graph, path)",
      "for w in recomposition.edges_of(graph, path)"),
-    ("COMPLETE_PATH", "if type(path) is not tuple or path not in tuple(p for p, _, _ in recomposition.routes(graph)):",
+    ("COMPLETE_PATH", "if type(path) is not tuple or not recomposition.is_route(graph, path):",
      "if False:"),
     ("SELECTED_NOT_EXISTENTIAL", "person.whole_survival(trace, graph.capacity)",
      "recomposition.functional(graph)"),
