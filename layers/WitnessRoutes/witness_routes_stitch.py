@@ -80,6 +80,7 @@ def receive(scope, readings, allowed, approved_generations, budget, deadline):
 
 def possible_answers(cases, record):
     """Filter a fixed model catalogue using entire atomic route-and-value entries."""
+    record = tuple(record)  # A one-shot iterable must reach every case.
     answers = frozenset(target for observation, target in cases
                         if all(path in observation and type(value) is int
                                and type(observation[path]) is int and observation[path] == value

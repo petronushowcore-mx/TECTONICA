@@ -30,8 +30,8 @@ BREAKS = [
     ("honest_prefix_excision_preserved", "if vertex == endpoint:",
      "if vertex == END:", "Ignore the independently declared prefix endpoint."),
     ("posterior_uses_declared_prior",
-     "posterior = [float(weights[m] / mass) for m in fibre]",
-     "posterior = [1.0 / len(fibre) for m in fibre]",
+     "posterior = [weights[m] / mass for m in fibre]",
+     "posterior = [F(1, len(fibre)) for m in fibre]",
      "Replace a declared unequal prior with a uniform one."),
     ("reconstruction_on_whole_class", "return inverse[observed]",
      "return next(iter(inverse.values()))",
@@ -39,7 +39,7 @@ BREAKS = [
     ("zero_prior_refused", "set(weights) == set(omega) and all(w > 0 for w in weights.values())",
      "set(weights) == set(omega)", "Allow zero prior weight to erase an admissible completion."),
     ("mean_binding_is_prior_weighted",
-     "float(sum((weights[m] for m in group), F(0)) / total)",
+     "sum((weights[m] for m in group), F(0)) / total",
      "F(1, len(groups))", "Average fibre entropies without their prior mass."),
     ("REFUSE:teeth_count", 'check("zero_prior_refused", prior_rejected)',
      "pass", "Delete one named check; the executed count must refuse."),
@@ -63,16 +63,20 @@ def load_copy(text, path, optimization=-1):
 def run(module, data):
     out = io.StringIO()
     crashed = False
+    refusal = None
     with redirect_stdout(out):
         try:
             alive = module.teeth(data)
         except Exception as exc:
             crashed = True
             alive = False
+            # Only the adapter's own refusal type carries a refusal marker.
+            refusal = str(exc) if type(exc) is module.Refusal else None
             print("CRASH " + type(exc).__name__ + ": " + str(exc))
     text = out.getvalue()
     reds = [line[5:] for line in text.splitlines() if line.startswith("FAIL ")]
-    return {"ok": alive, "reds": reds, "stdout": text, "crashed": crashed, "start": module.START, "end": module.END}
+    return {"ok": alive, "reds": reds, "stdout": text, "crashed": crashed, "refusal": refusal,
+            "start": module.START, "end": module.END}
 
 
 def accepted(expected, outcome, first, equivalent):
@@ -83,7 +87,7 @@ def accepted(expected, outcome, first, equivalent):
     if expected == "REACH":
         return not outcome["crashed"] and first == "model_edge_loss_despite_observation_admit"
     if expected == "REFUSE":
-        return outcome["crashed"] and "TEETH_COUNT" in outcome["stdout"]
+        return outcome["crashed"] and outcome["refusal"] == "TEETH_COUNT"
     return not outcome["crashed"] and first == expected
 
 
@@ -112,6 +116,14 @@ def worker():
         if not baseline["ok"]:
             raise RuntimeError(baseline["stdout"])
         print(baseline["stdout"], end="")
+        # An apparatus failure that merely mentions the marker is not the count refusal.
+        def unavailable(_):
+            raise OSError("TEETH_COUNT fixture unavailable")
+        apparatus = types.SimpleNamespace(Refusal=original.Refusal, START=original.START,
+                                          END=original.END, teeth=unavailable)
+        if accepted("REFUSE", run(apparatus, data), "CRASH", False):
+            print("FAIL REFUSE_CONTROL")
+            return 1
         for name, anchor, replacement, why in BREAKS:
             if source.count(anchor) != 1:
                 raise RuntimeError("Mutation anchor is not unique: " + name)

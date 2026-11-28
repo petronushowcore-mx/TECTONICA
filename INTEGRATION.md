@@ -263,6 +263,9 @@ total cost. These are two distinct targets.
 The chain fold is an explicit finite construction. It preserves the accounting
 trace on that chain; arbitrary graphs, arbitrary gluing, shared-control
 viability and identity of the recomposed carrier are outside this example.
+`fold_retains_ordered_window_trace` compares the macro-edge trace with the
+chain itself as well as the traces of all complete endpoint routes, so its
+value does not rest on a complete route existing.
 The original Identity certificate is replayed during loading, but
 `identity_for_new_graph` remains `not_established`. The construction relates to
 [Severance Defect and the Binding Functional](https://doi.org/10.17605/OSF.IO/5VJMR),
@@ -308,7 +311,10 @@ marked source and endpoint. These are deletions in a finite model.
 
 The functional defect concerns P(e(S)); the PoA observation decision concerns
 P on original complete presentations. Point posterior entropy and its prior-
-weighted mean are distinct outputs. Reconstruction is an inverse on the entire
+weighted mean are distinct outputs. Both use exact posterior weights and are
+rounded to binary64 once, after the weighted logarithms are summed, so a
+positive prior weight below the binary64 range still contributes to the entropy
+of its fibre. Reconstruction is an inverse on the entire
 declared finite catalogue when every observation fibre is a singleton; it does
 not reconstruct an unknown graph or execute a physical repair. Selected Identity
 witness preservation remains a separate output, not a whole-system identity claim.
@@ -388,8 +394,9 @@ three fixtures have (true,true), whose attained fibre therefore mixes
 compatible and incompatible cases and yields insufficient observation.
 
 The full_profile observation retains exact A, B, H, h, x0, control bounds,
-horizon, declared certificate strategy and supplied controls. It distinguishes
-all three catalogue entries and yields reject, admit, admit. This is
+horizon, declared certificate strategy and supplied controls; the C_FULL_PROFILE
+check compares each projection with these fixture fields in this order. It
+distinguishes all three catalogue entries and yields reject, admit, admit. This is
 informational sufficiency by construction, not independent scientific
 evidence or a general theorem about arbitrary plants. The finite catalogue
 and these projections are TECTONICA's construction, not a claim imported from
@@ -507,7 +514,7 @@ promised objects are refused without retrieval. These checks bind dependency
 inputs to selected commits; they do not provide process
 isolation against an actor controlling the trusted runtime.
 
-`python -B -m unittest -v test_tectonica test_pinned_sources test_identity_stitch test_poa_stitch test_recomposition_stitch test_person_stitch test_common_control_stitch test_double_fibre_stitch test_ncnc_stitch`
+`python -B -m unittest -v test_tectonica test_pinned_sources test_identity_stitch test_poa_stitch test_recomposition_stitch test_person_stitch test_common_control_stitch test_double_fibre_stitch test_double_fibre_capture test_ncnc_stitch`
 runs launch fixtures, temporary Git source-binding fixtures and checks with
 the actual pinned dependencies. Source-binding checks cover changed buffers,
 captured commits, line endings, module reuse, failed imports and refusal of a
@@ -594,6 +601,10 @@ trees.
 adapter and runs eight named predicates with independent finite-fibre oracles.
 Its two unittest cases check the executed names/count and all predicate results.
 The standalone CLI returns failure unless exactly eight named checks pass.
+These oracles take their criterion values from the captured rows.
+`test_double_fibre_capture.py` compares both captured columns with the PoA
+fields read before capture and requires BCC to keep composite admission without
+uninterrupted preservation.
 `break_double_fibre_stitch.py` runs eleven in-memory changes and controls,
 requiring the expected first failure and all eight checks to remain present.
 The local-variable rename must preserve the checks; a model-preparation change

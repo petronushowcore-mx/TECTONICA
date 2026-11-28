@@ -6,12 +6,16 @@ import sys
 import unittest
 
 if __package__:
+    from .composition import compose
     from .crown2 import join_path_evidence, path_observation
     from .poa_paths import warrior_path_report
+    from .test_budget_observation import example
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from layers.Crown2.composition import compose
     from layers.Crown2.crown2 import join_path_evidence, path_observation
     from layers.Crown2.poa_paths import warrior_path_report
+    from layers.Crown2.test_budget_observation import example
 
 
 class CrownPathIntegrationTests(unittest.TestCase):
@@ -83,6 +87,10 @@ class CrownPathIntegrationTests(unittest.TestCase):
         self.assertEqual(positive, {"status": "nonempty", "histories": ["BAA"]})
         negative = join_path_evidence(self.native, self.readings, "BAA", "BCC")
         self.assertEqual(negative, {"status": "empty", "histories": []})
+        # The published report must give the same two answers as the helper.
+        report = compose(self.native, example())
+        self.assertEqual(report["joint_witnesses"], {"boundary_BAA_prefix_BAA": positive,
+                                                     "boundary_BAA_prefix_BCC": negative})
 
 
 if __name__ == "__main__":

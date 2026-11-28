@@ -268,8 +268,9 @@ three fixtures have (true,true), whose attained fibre therefore mixes
 compatible and incompatible cases and yields insufficient observation.
 
 The full_profile observation retains exact A, B, H, h, x0, control bounds,
-horizon, declared certificate strategy and supplied controls. It distinguishes
-all three catalogue entries and yields reject, admit, admit. This is
+horizon, declared certificate strategy and supplied controls; the C_FULL_PROFILE
+check compares each projection with these fixture fields in this order. It
+distinguishes all three catalogue entries and yields reject, admit, admit. This is
 informational sufficiency by construction, not independent scientific
 evidence or a general theorem about arbitrary plants. The finite catalogue
 and these projections are TECTONICA's construction, not a claim imported from
@@ -395,6 +396,14 @@ conversion of LF text are accepted; other content changes are refused. Reported
 hashes identify the consumed bytes, including their line endings. The loader
 reuses only its own recorded modules and refuses foreign cached modules.
 
+The Delta E adapter compares each Spectrum file that `layers/DeltaE/sources.json`
+records with the file in the working tree; only the root `tectonica.py` is
+compared with the historical base commit. A byte change to one of those files,
+comments and verification tools included, stops `deltae_stitch.py` and
+`crown2_stitch.py` with `host/retained source mismatch` until the match is
+restored. Keeping such a change requires an updated retained copy in Delta E
+and an updated Delta E pin in Spectrum.
+
 The root package, Python, Git and their runtime environment must be trusted.
 Git commands ignore inherited `GIT_*` overrides and replacement objects. This
 binds consumed dependency content to the selected commits; it does not isolate
@@ -412,11 +421,11 @@ python -B -O -m unittest -v test_tectonica test_ncnc_stitch
 
 The full Spectrum host test suite requires eleven initialised, clean submodules and
 both tracked, clean source trees, `layers/ProbeVI` and `layers/Crown2`.
-Run the nine host test modules from the assembled Spectrum checkout:
+Run the ten host test modules from the assembled Spectrum checkout:
 
 ```text
-python -B -m unittest -v test_tectonica test_pinned_sources test_identity_stitch test_poa_stitch test_recomposition_stitch test_person_stitch test_common_control_stitch test_double_fibre_stitch test_ncnc_stitch
-python -B -O -m unittest -v test_tectonica test_pinned_sources test_identity_stitch test_poa_stitch test_recomposition_stitch test_person_stitch test_common_control_stitch test_double_fibre_stitch test_ncnc_stitch
+python -B -m unittest -v test_tectonica test_pinned_sources test_identity_stitch test_poa_stitch test_recomposition_stitch test_person_stitch test_common_control_stitch test_double_fibre_stitch test_double_fibre_capture test_ncnc_stitch
+python -B -O -m unittest -v test_tectonica test_pinned_sources test_identity_stitch test_poa_stitch test_recomposition_stitch test_person_stitch test_common_control_stitch test_double_fibre_stitch test_double_fibre_capture test_ncnc_stitch
 ```
 
 For the Delta E integration itself, run `python -B deltae_stitch.py --observations`
@@ -523,7 +532,7 @@ Individual Viability Does Not Compose: [10.17605/OSF.IO/WFBX6](https://doi.org/1
 [MIT licence](layers/ProbeVI/LICENSE), and is pinned by the root commit.
 The Double Fibre of Verification: [10.17605/OSF.IO/Z9E5N](https://doi.org/10.17605/OSF.IO/Z9E5N).
 NCNC formal/bridge pair: [10.17605/OSF.IO/NC9WH](https://doi.org/10.17605/OSF.IO/NC9WH).
-Delta E: [NC25-Delta-E](https://github.com/petronushowcore-mx/NC25-Delta-E), pinned at `2880f0b`.
+Delta E: [NC25-Delta-E](https://github.com/petronushowcore-mx/NC25-Delta-E), pinned at `2011cfe`.
 Mirrors of Whole Trajectories: [repository](https://github.com/petronushowcore-mx/Crown-2-Mirrors_of_whole_trajectories), pinned at `5513da4`.
 The Thousand-Year Warrior III, or The Gathering Point: [10.17605/OSF.IO/UJNKM](https://doi.org/10.17605/OSF.IO/UJNKM).
 The Body They Are Building — Part IV: [10.17605/OSF.IO/NWRKC](https://doi.org/10.17605/OSF.IO/NWRKC).
@@ -555,4 +564,8 @@ python -B -O break_double_fibre_stitch.py
 The test module runs eight named checks; its two unittest cases check their
 executed count and results. The mutation runner checks eleven changes and
 controls, requires all eight checks to remain present and the expected first
-failure, and writes no files. These commands do not establish physical identity.
+failure, and writes no files. The eight checks take their expected criterion
+values from the captured rows. `python -B -m unittest -v test_double_fibre_capture`
+compares both captured columns with the PoA fields read before capture and
+requires BCC to keep composite admission without uninterrupted preservation.
+These commands do not establish physical identity.

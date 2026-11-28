@@ -13,7 +13,7 @@ and the witness routes to the composition of v00.09.02, and binds release runs
 to verified snapshots.
 
 - Delta E joins as the `layers/DeltaE` submodule, pinned to the published
-  NC25-Delta-E at `2880f0bec485b187bf8fa068699aa83cf270a5b6`. The tenth
+  NC25-Delta-E at `2011cfe888c5352878e919f21d093c43bee64197`. The tenth
   launcher child, `deltae_stitch.py`, runs the finite Delta E example.
 - The Crown 2 observer is the root-bound `layers/Crown2` tree. The eleventh
   launcher child, `crown2_stitch.py`, runs it over the PoA paths and the Delta E
@@ -22,7 +22,31 @@ to verified snapshots.
   `e3782212b631f33760209558da7dd2ded46bafdc` and Body IV at
   `5642212f43ce8c208b0b8a5f9b41fdd71023359a`.
 - `layers/WitnessRoutes` adds a finite observer projection for callers that
-  have verified route readings.
+  have verified route readings. Its report names the reading scope (lineage,
+  epoch, scale and recipient) and the witness generation of each reading.
+- The PoA submodule moves to `f565a860fc96fcdc98f64f67e9d9a67cb4b96cc8`. Its
+  seam audit requires the enumerated typed words to be distinct and complete
+  at every length.
+- The Delta E adapter compares each Spectrum file that Delta E records with
+  the working tree, except the root `tectonica.py`. A change to one of those
+  files stops the
+  Delta E and Crown 2 children until Delta E records the new bytes and Spectrum
+  pins that Delta E revision; the README states this.
+- Several checks of the existing connections now compare against independent
+  facts. A new host test module, `test_double_fibre_capture.py`, binds the two
+  captured Double Fibre criterion columns to the PoA fields read before
+  capture. The recomposition fold report compares the macro-edge trace with
+  the chain directly, so an empty route population cannot certify a fold.
+  Severance entropy is computed from exact posteriors and rounded once, so a
+  positive prior weight below the binary64 range keeps a positive binding
+  entropy. The common-control `full_profile` check compares the projection with
+  the documented fields. The two mutation runners accept the deletion control
+  only on the adapter's own `TEETH_COUNT` refusal.
+- The launcher tests check the exact ordered list of the eleven child
+  commands. The release receipt tests read back the stream hashes of a written
+  receipt and stage a release whose historical commit differs from the release
+  commit. A Crown 2 test reads the published joint witness answer for the BCC
+  query, and the witness-route filter reads a one-shot record for every case.
 - The launcher checks the thirteen source bindings, each pin and a clean
   working tree for each dependency, before the eleven children run.
 - `release_run.py` requires a clean root, makes a temporary checkout from local

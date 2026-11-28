@@ -78,7 +78,7 @@ BREAKS = [
     ("trajectory_order_not_aggregate", "return elapsed", "return sum(w.span for w in trace)",
      "Report the final window instead of first crossing."),
     ("report_trace_is_derived", 'Counter(\n                trace_of(original, path) for path, _, _ in routes(original)) == Counter(\n                trace_of(folded, path) for path, _, _ in routes(folded))', "True",
-     "Report success despite reversed nonuniform windows."),
+     "Drop the route comparison; a fold that loses the exit route is reported as retained."),
     ("report_trace_is_derived", 'Counter(\n                trace_of(original, path) for path, _, _ in routes(original)) == Counter(\n                trace_of(folded, path) for path, _, _ in routes(folded))', "False",
      "Report failure for an honest fold or changed enumeration order."),
     ("SURVIVE:declaration_order", "ZERO = 0\nONE = 1", "ONE = 1\nZERO = 0",
@@ -156,16 +156,19 @@ def load_copy(source, path, name):
 def run_model(module, data):
     output = io.StringIO()
     crashed = False
+    refusal = None
     with redirect_stdout(output):
         try:
             ok = module.teeth(data)
         except Exception as exc:
             ok, crashed = False, True
+            # Only the adapter's own refusal type carries a refusal marker.
+            refusal = str(exc) if type(exc) is module.Refusal else None
             print("CRASH " + type(exc).__name__ + ": " + str(exc))
     text = output.getvalue()
     reds = [line[5:] for line in text.splitlines() if line.startswith("FAIL ")]
     passes = [line[3:] for line in text.splitlines() if line.startswith("ok ")]
-    return {"ok": ok is True, "crashed": crashed, "reds": reds,
+    return {"ok": ok is True, "crashed": crashed, "refusal": refusal, "reds": reds,
             "passes": passes, "stdout": text}
 
 
@@ -182,7 +185,7 @@ def accepted_case(name, outcome, anchor, replacement, names):
     if name.startswith("REACH:"):
         return not outcome["crashed"] and first == "actual_source_burden"
     if name.startswith("REFUSE:"):
-        return outcome["crashed"] and "TEETH_COUNT" in outcome["stdout"]
+        return outcome["crashed"] and outcome["refusal"] == "TEETH_COUNT"
     return not outcome["crashed"] and first == name
 
 
@@ -205,13 +208,19 @@ def worker(root):
         if not green(baseline, names):
             raise RuntimeError("Baseline did not pass all named checks:\n" + baseline["stdout"])
         print("baseline: %d/%d (%s)" % (len(baseline["passes"]), EXPECTED_CHECKS, mode), flush=True)
+        # An apparatus failure that merely mentions the marker is not the count refusal.
+        def unavailable(_):
+            raise OSError("TEETH_COUNT fixture unavailable")
+        apparatus = types.SimpleNamespace(Refusal=original.Refusal, teeth=unavailable)
+        if accepted_case("REFUSE:teeth_count", run_model(apparatus, data), "", "", names):
+            raise RuntimeError("An apparatus crash was accepted as the count refusal.")
         for index, (name, anchor, replacement, reason) in enumerate(BREAKS):
             changed = source.replace(anchor, replacement, 1)
             try:
                 module = load_copy(changed, copy, "_recomposition_case_" + str(index))
                 outcome = run_model(module, data)
             except Exception as exc:
-                outcome = {"ok": False, "crashed": True, "reds": [], "passes": [],
+                outcome = {"ok": False, "crashed": True, "refusal": None, "reds": [], "passes": [],
                            "stdout": "CRASH " + type(exc).__name__ + ": " + str(exc)}
             ok = accepted_case(name, outcome, anchor, replacement, names)
             first = outcome["reds"][0] if outcome["reds"] else (

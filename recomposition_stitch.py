@@ -14,6 +14,7 @@ import sys
 ZERO = 0
 ONE = 1
 EXPECTED_TEETH = 16
+CHAIN = (1, 2, 3)
 
 
 class Refusal(Exception):
@@ -113,7 +114,7 @@ def edges_of(graph, path):
     return tuple(by_pair[pair] for pair in zip(path, path[1:]))
 
 
-def cut(graph, path=(1, 2, 3)):
+def cut(graph, path=CHAIN):
     validate(graph)
     selected = edges_of(graph, path)
     require(len(path) >= 3 and len(set(path)) == len(path), "INTERNAL_CHAIN")
@@ -383,9 +384,27 @@ def teeth(data):
         return built._replace(edges=tuple(reversed(built.edges)))
     with patch.dict(globals(), fold=reorder_edges):
         reordered_report = result(dict(data, graph=branched))[report_key]
+    # At horizon 1 no endpoint route exists, so only the macro-edge comparison sees a reversal.
+    short = nonuniform._replace(horizon=1)
+    short_report = result(dict(data, graph=short))[report_key]
+    with patch.dict(globals(), fold=reverse_windows):
+        short_broken_report = result(dict(data, graph=short))[report_key]
+    empty_population = not routes(short) and not routes(real_fold(*cut(short)))
+    # Losing the exit edge keeps the macro-edge trace and changes only the route population.
+    def drop_exit(graph, ports):
+        built = real_fold(graph, ports)
+        return built._replace(edges=tuple(e for e in built.edges
+                                          if e.source != ports.incoming.vertex))
+    dropped = drop_exit(fragment, boundary)
+    exit_only = (trace_of(dropped, (CHAIN[0], CHAIN[-1])) == trace_of(original, CHAIN)
+                 and bool(routes(original)) and not routes(dropped))
+    with patch.dict(globals(), fold=drop_exit):
+        dropped_report = result(data)[report_key]
     check("report_trace_is_derived", healthy_report is True and varied_report is True
           and broken_report is False and reordered_report is True
-          and before_order != after_order and Counter(before_order) == Counter(after_order))
+          and before_order != after_order and Counter(before_order) == Counter(after_order)
+          and empty_population and short_report is True and short_broken_report is False
+          and exit_only and dropped_report is False)
     # The printed count reports executed checks, not only the declared constant.
     require(EXPECTED_TEETH == 16 and len(seen) == 16 and len(set(seen)) == 16, "TEETH_COUNT")
     print("teeth: %d/%d" % (EXPECTED_TEETH - len(failed), EXPECTED_TEETH))
@@ -413,7 +432,10 @@ def result(data):
     return {"scope": "Finite declared chain interfaces; window spans are auxiliary.",
             "commits": data["commits"], "source_provenance": data["source_provenance"], "cases": rows,
             "identity_for_new_graph": "not_established",
-            "fold_retains_ordered_window_trace": Counter(
+            # The macro-edge is compared with the chain directly, so an empty route
+            # population cannot certify the fold; the routes are compared as well.
+            "fold_retains_ordered_window_trace": trace_of(original, CHAIN) == trace_of(
+                folded, (CHAIN[0], CHAIN[-1])) and Counter(
                 trace_of(original, path) for path, _, _ in routes(original)) == Counter(
                 trace_of(folded, path) for path, _, _ in routes(folded))}
 

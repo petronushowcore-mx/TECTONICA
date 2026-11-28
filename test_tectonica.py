@@ -2,6 +2,7 @@
 from contextlib import redirect_stderr, redirect_stdout
 from hashlib import sha256
 import io
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -138,6 +139,67 @@ class ReleaseReceiptTests(unittest.TestCase):
                     release_run.stage(root, snapshot, revision, {})
             self.assertEqual(app.git(snapshot, "rev-parse", "HEAD"), revision)
             self.assertEqual(app.git(snapshot, "remote"), "")
+
+    def test_stage_keeps_the_distinct_historical_commit(self):
+        """A blob reachable only from BASE must stay readable once the remote is removed."""
+        with tempfile.TemporaryDirectory(prefix="tectonica-clone-test-") as directory:
+            parent = Path(directory).resolve()
+            root, snapshot = parent / "source", parent / "snapshot"
+            root.mkdir()
+            app.git(root, "init", "--quiet", "--template=")
+            commit = ("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                      "-c", "commit.gpgsign=false", "-c", "core.hooksPath=" + str(root / ".git" / "hooks"),
+                      "commit", "--quiet", "-m")
+            historical_file, release_file = root / "historical.txt", root / "release.txt"
+            historical_body = b"historical-only fixture blob\n"
+            historical_file.write_bytes(historical_body)
+            app.git(root, "add", "--", historical_file.name)
+            app.git(root, *commit, "Record historical fixture")
+            historical = app.git(root, "rev-parse", "HEAD")
+            # BASE is a tagged release; the clone itself fetches neither tags nor history.
+            app.git(root, "-c", "tag.gpgSign=false", "tag", "historical-fixture", historical)
+            app.git(root, "rm", "--quiet", "--", historical_file.name)
+            release_file.write_bytes(b"release fixture blob\n")
+            app.git(root, "add", "--", release_file.name)
+            app.git(root, *commit, "Record release fixture")
+            revision = app.git(root, "rev-parse", "HEAD")
+            with patch.object(release_run, "BASE", historical):
+                release_run.stage(root, snapshot, revision, {})
+            self.assertNotEqual(historical, revision, "T_STAGE_DISTINCT_COMMITS")
+            self.assertEqual(app.git(snapshot, "rev-parse", "HEAD"), revision, "T_STAGE_HEAD")
+            self.assertEqual(app.git(snapshot, "remote"), "", "T_STAGE_REMOTE_REMOVED")
+            self.assertEqual(app.git(snapshot, "ls-tree", "--name-only", "HEAD"), release_file.name,
+                             "T_STAGE_RELEASE_TREE")
+            try:
+                staged = app.git_bytes(snapshot, "cat-file", "blob",
+                                       historical + ":" + historical_file.name)
+            except app.Refusal as error:
+                self.fail("T_STAGE_HISTORICAL_BLOB: " + str(error))
+            self.assertEqual(staged, historical_body, "T_STAGE_HISTORICAL_BLOB")
+
+    def test_written_receipt_hashes_each_child_stream(self):
+        with tempfile.TemporaryDirectory(prefix="tectonica-receipt-test-") as directory:
+            parent = Path(directory).resolve()
+            root, receipt = parent / "checkout", parent / "release.json"
+            child_stdout, child_stderr = b"fixture stdout\n", b"fixture stderr, a different stream\n"
+            child = subprocess.CompletedProcess([], 0, child_stdout, child_stderr)
+            output = io.TextIOWrapper(io.BytesIO(), encoding="utf-8", newline="\n", write_through=True)
+            errors = io.TextIOWrapper(io.BytesIO(), encoding="utf-8", newline="\n", write_through=True)
+            with patch.multiple(release_run, ROOT=root, checked_layers=lambda _: {},
+                                require_clean_root=lambda _: None, git=lambda *_: "fixture-pin",
+                                stage=lambda *_: None, source_inventory=lambda *_: {}), \
+                    patch.object(release_run.subprocess, "run", return_value=child), \
+                    redirect_stdout(output), redirect_stderr(errors):
+                self.assertEqual(release_run.main(["--receipt", str(receipt)]), 0)
+            record = json.loads(receipt.read_bytes())
+            # Distinct streams, so a digest taken from the other stream cannot match.
+            self.assertNotEqual(sha256(child_stdout).hexdigest(), sha256(child_stderr).hexdigest(),
+                                "T_RECEIPT_DISTINCT_STREAMS")
+            self.assertEqual(record["stdout_sha256"], sha256(child_stdout).hexdigest(),
+                             "T_RECEIPT_STDOUT_SHA256")
+            self.assertEqual(record["stderr_sha256"], sha256(child_stderr).hexdigest(),
+                             "T_RECEIPT_STDERR_SHA256")
+            self.assertEqual(record["exit_code"], 0, "T_RECEIPT_EXIT_CODE")
 
     def test_receipt_write_refusal_preserves_both_child_streams(self):
         with tempfile.TemporaryDirectory(prefix="tectonica-receipt-test-") as directory:
@@ -482,7 +544,14 @@ class LaunchTests(unittest.TestCase):
             run.side_effect = [subprocess.CompletedProcess([], 0)] * 11
             with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
                 self.assertEqual(app.main([]), 0, "T_ALL_CHILDREN_PASS")
-            self.assertEqual(run.call_count, 11, "T_ALL_CHILDREN_RUN")
+            children = (("pinned_sources.py",), ("identity_stitch.py",), ("poa_stitch.py",),
+                        ("recomposition_stitch.py",), ("severance_stitch.py", "--teeth"),
+                        ("person_stitch.py",), ("common_control_stitch.py",),
+                        ("double_fibre_stitch.py",), ("ncnc_stitch.py",), ("deltae_stitch.py",),
+                        ("crown2_stitch.py",))
+            self.assertEqual([call.args[0] for call in run.call_args_list],
+                             [[app.sys.executable, "-B", *expected, str(self.root / script), *arguments]
+                              for script, *arguments in children], "T_ALL_CHILDREN_RUN")
             self.assertEqual(run.call_args_list[-1].args[0][-1], str(self.root / "crown2_stitch.py"))
             fifth = run.call_args_list[4]
             self.assertEqual(fifth.args[0][-2:],

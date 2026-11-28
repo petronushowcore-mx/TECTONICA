@@ -56,6 +56,7 @@ def budget_witness(report, *, scope, action, readings, allowed, approved_generat
     if set(route_observations) != set(targets):
         raise ValueError("CROWN2_HISTORY_CLASS")
 
+    readings = tuple(readings)
     record, spent, elapsed = receive(
         scope, readings, allowed, approved_generations, budget, deadline)
     history_class = HistoryClass(report["deltae"]["class"], scope.epoch, targets)
@@ -76,8 +77,12 @@ def budget_witness(report, *, scope, action, readings, allowed, approved_generat
     if not witnesses:
         raise ValueError("INCOMPATIBLE_RECORD")
     observed_pair = (witnesses[False], witnesses[True]) if len(witnesses) == 2 else None
+    # The report names the reading scope and each reading's witness generation, in record order.
     return {"schema": SCHEMA, "view": "observer",
-            "epoch": scope.epoch, "class": history_class.name, "action": action,
+            "epoch": scope.epoch, "lineage": scope.lineage, "scale": scope.scale,
+            "recipient": scope.recipient,
+            "generations": [reading.generation for reading in readings],
+            "class": history_class.name, "action": action,
             "possible_budget_verdicts": sorted(witnesses),
             "all_fibres_sufficient": sufficiency.sufficient,
             "mixed_pair": sufficiency.mixed_pair, "observed_mixed_pair": observed_pair,

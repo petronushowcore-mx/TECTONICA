@@ -94,6 +94,12 @@ class WitnessRoutesTests(unittest.TestCase):
                 cases = [({self.long: invalid}, "invalid"), ({self.long: 1}, "valid")]
                 self.assertEqual(possible_answers(cases, valid), {"valid"})
 
+    def test_one_shot_record_reaches_every_case(self):
+        cases = [({self.long: 1}, True), ({self.long: 0}, False)]
+        record = ((self.long, 1),)
+        self.assertEqual(possible_answers(cases, record), {True})
+        self.assertEqual(possible_answers(cases, iter(record)), {True})
+
     def test_incompatible_record(self):
         record, _, _ = self.read((replace(self.a, value=2),))
         with self.assertRaisesRegex(ValueError, "INCOMPATIBLE_RECORD"):

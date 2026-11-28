@@ -8,6 +8,9 @@ import pinned_sources
 import controlled_adapter as adapter
 
 OBSERVATIONS = ("local_viability", "full_profile")
+# The documented full_profile fields, in order: A, B, H, h, x0, control bounds,
+# horizon, declared certificate strategy and supplied controls.
+FULL_PROFILE_FIELDS = ("a", "b", "h_rows", "h", "x0", "u_bounds", "horizon", "strategy", "controls")
 EXPECTED_CHECKS = 9
 
 def load(selected):
@@ -84,7 +87,10 @@ def verify(probe, poa, rows):
           and local["fibres"][0]["decision"] == "insufficient observation", "C_LOCAL_FIBRE")
     full = audit(poa, rows, "full_profile")
     check(full["factors_through"] is True and len(full["fibres"]) == 3
-          and tuple(fibre["decision"] for fibre in full["fibres"]) == ("reject", "admit", "admit"),
+          and tuple(fibre["decision"] for fibre in full["fibres"]) == ("reject", "admit", "admit")
+          and all(observe(row, "full_profile")
+                  == tuple(getattr(row["fixture"], field) for field in FULL_PROFILE_FIELDS)
+                  for row in rows.values()),
           "C_FULL_PROFILE")
     try:
         target({"proof": {"status": "NOT_ESTABLISHED"}})

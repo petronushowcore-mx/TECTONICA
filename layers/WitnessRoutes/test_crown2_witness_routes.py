@@ -56,6 +56,35 @@ class ObservedFibreTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "^CROWN2_ROUTE_PROJECTION$"):
                     evaluate(1)
 
+    def test_report_names_the_scope_and_each_reading_generation(self):
+        # Two approved generations with the same route record must stay distinguishable.
+        targets = {"a": False, "b": True}
+        action = {"budget_survives_by_root": targets}
+        mirrors = {"view": "observer", "active": True, "schema": "crown2.budget-fibres.v1",
+                   "body": {"by_action": {"NEAR": action}}}
+        report = {"schema": "spectrum.crown2.v1",
+                  "deltae": {"class": "fixture", "by_action": {"NEAR": action}},
+                  "observer_reports": {"selector_unchanged": True, "snapshot": "s",
+                                       "native_pulse": "p", "tick": 0,
+                                       "reports": {"mirrors": mirrors}}}
+        scope = scope_from_crown2(report, lineage="test-line", scale="int", recipient="X")
+        path = ("Y", "X")
+
+        def evaluate(generation):
+            # A one-shot iterable must still name its generation after receive reads it.
+            return budget_witness(
+                report, scope=scope, action="NEAR",
+                readings=iter((Reading(scope, generation, path, 1),)),
+                allowed={path: Charge(F(1), 1)}, approved_generations={1, 2},
+                budget=F(1), deadline=1, route_observations={"a": {path: 0}, "b": {path: 1}})
+
+        first, second = evaluate(1), evaluate(2)
+        self.assertEqual((first["generations"], second["generations"]), ([1], [2]),
+                         "WITNESS_GENERATION_RETAINED")
+        self.assertNotEqual(first, second, "WITNESS_GENERATION_RETAINED")
+        self.assertEqual((first["epoch"], first["lineage"], first["scale"], first["recipient"]),
+                         (scope.epoch, "test-line", "int", "X"), "WITNESS_SCOPE_RETAINED")
+
 
 class NativeCrown2Tests(unittest.TestCase):
     @classmethod
