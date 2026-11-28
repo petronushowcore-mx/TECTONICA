@@ -313,9 +313,14 @@ The functional defect concerns P(e(S)); the PoA observation decision concerns
 P on original complete presentations. Point posterior entropy and its prior-
 weighted mean are distinct outputs. Both use exact posterior weights; the
 weighted logarithms are computed and summed at 80 significant decimal digits
-and rounded to binary64 once. An exact entropy below the smallest positive
-binary64 value, about 4.9e-324, therefore prints as `0.0`, while the exact
-posterior still lists every completion. Reconstruction is an inverse on the entire
+and rounded to binary64 once. Each difference `ln q − ln n` of a posterior
+`n/q` is taken with at least as many extra digits as `q` has, plus ten, so a probability close to
+1 keeps its contribution. An exact entropy below `2^-1075`, about 2.5e-324 and
+half the smallest positive binary64 value, therefore prints as `0.0`, while the exact
+posterior still lists every completion. The exact posterior is printed with Python's
+integer-to-string conversion, which CPython limits to 4300 digits by default
+(`sys.set_int_max_str_digits`); a prior whose posterior needs longer integers is
+outside the supported inputs. Reconstruction is an inverse on the entire
 declared finite catalogue when every observation fibre is a singleton; it does
 not reconstruct an unknown graph or execute a physical repair. Selected Identity
 witness preservation remains a separate output, not a whole-system identity claim.

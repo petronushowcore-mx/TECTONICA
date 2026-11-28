@@ -117,6 +117,18 @@ def decimal_of(value):
     return Decimal(value.numerator) / Decimal(value.denominator)
 
 
+def surprisal_nats(p):
+    """ln(1/p) = ln q - ln n for an exact p = n / q in (0, 1), to ENTROPY_DIGITS digits.
+
+    For p near 1 the two logarithms agree in up to about log10(q) leading digits,
+    so they are taken with that many extra digits before the difference is formed.
+    The digit count of q is bounded from its bit length, without a string conversion.
+    """
+    with localcontext() as context:
+        context.prec = ENTROPY_DIGITS + p.denominator.bit_length() * 30103 // 100000 + 11
+        return Decimal(p.denominator).ln() - Decimal(p.numerator).ln()
+
+
 def entropy(fibre, weights):
     """Shannon entropy in bits of the exact posterior, at ENTROPY_DIGITS digits."""
     mass = sum((weights[m] for m in fibre), F(0))
@@ -125,7 +137,7 @@ def entropy(fibre, weights):
         context.prec = ENTROPY_DIGITS
         bits = Decimal(2).ln()
         # p * log2(1/p) = p * (ln q - ln n) / ln 2 for p = n / q, from the exact integers.
-        return sum((decimal_of(p) * (Decimal(p.denominator).ln() - Decimal(p.numerator).ln()) / bits
+        return sum((decimal_of(p) * surprisal_nats(p) / bits
                     for p in posterior if 0 < p < 1), Decimal(0))
 
 
@@ -273,16 +285,20 @@ def teeth(data):
                      q_capacity, q_capacity, lambda m: budget_decidable(domain, m), data["poa"])
     # A prior weight below the binary64 range keeps both completions possible. At 2**-1075
     # the exact entropy is representable and stays positive; at 2**-1100 it is about 8.1e-329,
-    # below the smallest positive binary64 value, so it prints as 0.0 while the posterior
-    # still lists both completions.
+    # below 2**-1075, half the smallest positive binary64 value, so it prints as 0.0 while
+    # the posterior still lists both completions.
     tiny, below = F(1, 2 ** 1075), F(1, 2 ** 1100)
     extreme, vanishing = priored(tiny), priored(below)
     # log2(3) - 2/3 = 0.9182958340544895147...; rounded to binary64 it is 0.9182958340544896.
     third = priored(F(1, 3))
+    # At (1e-100, 1 - 1e-100) the completion near 1 adds about 1e-100 / ln 2 bits; the
+    # exact entropy 3.3363550452962519...e-98 is 3.336355045296252e-98 in binary64.
+    near_one = priored(F(1, 10 ** 100))
     check("posterior_uses_declared_prior",
           weighted["posterior"] == ["1/4", "3/4"]
           and isclose(weighted["binding_bits_at_target"], 0.8112781244591328, abs_tol=1e-12)
           and third["binding_bits_at_target"] == 0.9182958340544896
+          and near_one["binding_bits_at_target"] == 3.336355045296252e-98
           and float(tiny) == 0 and len(extreme["fibre_capacities"]) == 2
           and extreme["binding_bits_at_target"] > 0 and extreme["mean_binding_bits"] > 0
           and vanishing["binding_bits_at_target"] == 0.0 and len(vanishing["posterior"]) == 2

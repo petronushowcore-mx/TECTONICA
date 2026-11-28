@@ -74,8 +74,12 @@ def verify(probe, poa, rows):
     check(tuple(rows) == ("canonical", "zero", "aligned"), "C_CATALOGUE")
     check(all(row["proof"]["status"] in ("PROVED_CANONICAL_OBSTRUCTION", "CONCRETE_COMMON_WITNESS")
               for row in rows.values()), "C_CERTIFIED_CATALOGUE")
-    check(adapter.report(probe, replace(adapter.fixtures(probe)[0], x0=(adapter.Q(0),)*3))
-          ["status"] == "NOT_ESTABLISHED", "C_UNSUPPORTED")
+    # Two fixtures outside the declared catalogue. The second keeps the canonical data and
+    # declares another control strategy, so only the declaration check can refuse it.
+    canonical = adapter.fixtures(probe)[0]
+    undeclared = (replace(canonical, x0=(adapter.Q(0),)*3), replace(canonical, strategy="feedback"))
+    check(all(adapter.report(probe, f) == {"status": "NOT_ESTABLISHED", "reason": "outside fixed source fixtures"}
+              for f in undeclared), "C_UNSUPPORTED")
     check(tuple(target(row) for row in rows.values()) == (False, True, True), "C_COMMON_TARGET")
     check(tuple(observe(row, "local_viability") for row in rows.values())
           == ((True, True),)*3, "C_LOCAL_CERTIFICATES")

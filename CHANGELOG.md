@@ -45,11 +45,15 @@ to verified snapshots.
   with the chain directly, so it does not rest on a complete route existing:
   with no complete route, that comparison decides the report.
   Severance entropy is computed from the exact posterior at 80 significant
-  decimal digits and rounded to binary64 once; an exact entropy below the
-  smallest positive binary64 value prints as `0.0`, and the exact posterior
-  still lists every completion. The canonical common-control obstruction is
-  checked on the fixture's own data, and the `full_profile` check compares the
-  projection with the documented fields. The two mutation runners accept the
+  decimal digits and rounded to binary64 once. Each difference `ln q − ln n`
+  is taken with at least as many extra digits as `q` has, plus ten, so a completion whose
+  posterior is close to 1 keeps its contribution. An exact entropy below
+  `2^-1075`, half the smallest positive binary64 value, prints as `0.0`, and
+  the exact posterior still lists every completion. The canonical
+  common-control obstruction is checked on the fixture's own data, and the
+  unsupported-fixture check also submits an undeclared fixture that only the
+  declaration can refuse. The `full_profile` check compares the projection
+  with the documented fields. The two mutation runners accept the
   deletion control only on the adapter's own `TEETH_COUNT` refusal.
 - The launcher tests check the exact ordered list of the eleven child
   commands. The release receipt tests read back the stream hashes of a written
