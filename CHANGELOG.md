@@ -13,7 +13,7 @@ and the witness routes to the composition of v00.09.02, and binds release runs
 to verified snapshots.
 
 - Delta E joins as the `layers/DeltaE` submodule, pinned to the published
-  NC25-Delta-E at `2011cfe888c5352878e919f21d093c43bee64197`. The tenth
+  NC25-Delta-E at `d098217c2bcc9cd0ba45cc6f3ccef5894a225c76`. The tenth
   launcher child, `deltae_stitch.py`, runs the finite Delta E example.
 - The Crown 2 observer is the root-bound `layers/Crown2` tree. The eleventh
   launcher child, `crown2_stitch.py`, runs it over the PoA paths and the Delta E
@@ -24,24 +24,33 @@ to verified snapshots.
 - `layers/WitnessRoutes` adds a finite observer projection for callers that
   have verified route readings. Its report names the reading scope (lineage,
   epoch, scale and recipient) and the witness generation of each reading.
-- The PoA submodule moves to `f565a860fc96fcdc98f64f67e9d9a67cb4b96cc8`. Its
+- The PoA submodule moves to `ff0fbbba7b6725c9025443d91ff6f04193cc9235`. Its
   seam audit requires the enumerated typed words to be distinct and complete
-  at every length.
+  at every length, lifts every history to exactly one occurrence per position
+  `k`, carrying schema `k` from time `k` to `k + 1`, and checks that the
+  emission computed from the membership word equals the uninterrupted verdict
+  on every enumerated history. The audit keeps its 29 named checks and its
+  certificate byte for byte, and writes the certificate atomically. Its bundle
+  gate applies seven mutations and one negative control.
 - The Delta E adapter compares each Spectrum file that Delta E records with
   the working tree, except the root `tectonica.py`. A change to one of those
   files stops the
   Delta E and Crown 2 children until Delta E records the new bytes and Spectrum
   pins that Delta E revision; the README states this.
 - Several checks of the existing connections now compare against independent
-  facts. A new host test module, `test_double_fibre_capture.py`, binds the two
-  captured Double Fibre criterion columns to the PoA fields read before
-  capture. The recomposition fold report compares the macro-edge trace with
-  the chain directly, so an empty route population cannot certify a fold.
-  Severance entropy is computed from exact posteriors and rounded once, so a
-  positive prior weight below the binary64 range keeps a positive binding
-  entropy. The common-control `full_profile` check compares the projection with
-  the documented fields. The two mutation runners accept the deletion control
-  only on the adapter's own `TEETH_COUNT` refusal.
+  facts or the subject's own data. A new host test module,
+  `test_double_fibre_capture.py`, checks the captured BCC criterion pair
+  against the literal `(0, 1)` and every captured pair against a separate PoA
+  history record. The recomposition fold report compares the macro-edge trace
+  with the chain directly, so it does not rest on a complete route existing:
+  with no complete route, that comparison decides the report.
+  Severance entropy is computed from the exact posterior at 80 significant
+  decimal digits and rounded to binary64 once; an exact entropy below the
+  smallest positive binary64 value prints as `0.0`, and the exact posterior
+  still lists every completion. The canonical common-control obstruction is
+  checked on the fixture's own data, and the `full_profile` check compares the
+  projection with the documented fields. The two mutation runners accept the
+  deletion control only on the adapter's own `TEETH_COUNT` refusal.
 - The launcher tests check the exact ordered list of the eleven child
   commands. The release receipt tests read back the stream hashes of a written
   receipt and stage a release whose historical commit differs from the release

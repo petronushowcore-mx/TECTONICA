@@ -35,6 +35,10 @@ receipt. The receipt records the checked Spectrum file hashes, the thirteen
 layer bindings, interpreter version, launcher arguments, exit status and SHA-256
 of the exact stdout and stderr bytes. Specify a new receipt path outside the
 checkout. An exit code of zero in the receipt records a successful launch.
+The launcher output includes absolute paths under the temporary checkout, so
+the stream hashes identify the bytes of that one launch and differ between two
+honest launches; compare repeated launches by their source hashes, layer
+bindings and exit status. A receipt write that fails leaves no file behind.
 
 The [witness-routing adapter](../layers/WitnessRoutes/README.md) adds a finite
 observer projection for callers that have verified route readings. Its native

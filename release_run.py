@@ -75,7 +75,10 @@ def stage(root, snapshot, revision, layers):
 
 def run_release(root, receipt):
     root = root.resolve()
-    receipt = receipt.resolve()
+    try:
+        receipt = receipt.resolve()
+    except RuntimeError as error:  # Python 3.10 and 3.11 raise this for a symlink loop.
+        raise Refusal("RELEASE_RECEIPT_PATH: " + str(error)) from error
     if receipt.is_relative_to(root) or not receipt.parent.is_dir() or receipt.exists():
         raise Refusal("RELEASE_RECEIPT_PATH: use a new file outside the checkout")
     selected = checked_layers(root)
@@ -119,8 +122,16 @@ def run_release(root, receipt):
         "stderr_sha256": sha256(result.stderr).hexdigest(),
     }
     body = (json.dumps(record, indent=2, sort_keys=True) + "\n").encode("utf-8")
-    with receipt.open("xb") as handle:
-        handle.write(body)
+    handle = receipt.open("xb")  # exclusive: an existing receipt is refused, never replaced
+    try:
+        try:
+            handle.write(body)
+        finally:
+            handle.close()
+    except BaseException:
+        # This call created the file, so a failed write must not leave the path occupied.
+        receipt.unlink(missing_ok=True)
+        raise
     return result.returncode
 
 

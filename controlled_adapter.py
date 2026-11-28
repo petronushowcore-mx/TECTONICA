@@ -44,9 +44,13 @@ def report(probe, f):
         if local != (True, True):
             return {"status": "NOT_ESTABLISHED", "reason": "local trajectory certificate failed"}
         if f.name == "canonical":
-            individual = probe.check_individual_witnesses(base)
-            rate = probe.check_sum_rate(base)
-            exact = probe.check_set_separation(base)
+            # The obstruction is checked on this fixture's own data, under the probe's premises.
+            if f.h != (Q(0), Q(0)) or f.u_bounds != (Q(-1), Q(1)) or len(f.controls) != 2:
+                return {"status": "NOT_ESTABLISHED", "reason": "canonical premises differ from Probe VI"}
+            model = replace(base, a=f.a, b=f.b, h_rows=f.h_rows, witnesses=f.controls, x_star=f.x0)
+            individual = probe.check_individual_witnesses(model)
+            rate = probe.check_sum_rate(model)
+            exact = probe.check_set_separation(model)
             return {"status": "PROVED_CANONICAL_OBSTRUCTION", "individual": individual,
                     "sum_rate": rate, "exact_model": exact, "local_viability": local,
                     "common_witness": None, "basis": "Probe VI primary §3 plus T4 identities; all admissible controls"}

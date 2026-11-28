@@ -1,4 +1,5 @@
-"""Read one finite native Delta E example. Only the actual root is observed.
+"""Read one finite native Delta E example. The actual root is the observed snapshot;
+the other compatible roots and the hypothetical successors are reported with their roles.
 
 The selector classes are equality classes of full native retained transcripts,
 including own actions. An observer can additionally inspect host burdens and
@@ -65,8 +66,8 @@ class Evidence(NativeProjection):
 
 # Runtime sources and fixture inputs of the supported native profile, ordered
 # by repository-relative path. The host separately verifies its repository pins.
-# A new Delta E pin changes these bytes and needs the digest of its self_observation files.
-PROFILE_SHA256 = "dd850cc3714d6d2da2f34c95f2d711fa88bb70221d94a7e39276623171f7c5aa"
+# A Delta E revision that changes a non-Markdown file under self_observation needs the new digest.
+PROFILE_SHA256 = "274fe015d55252941bb2c3fb8f989c34d9a40f84960b8513573214f300192f7e"
 
 
 def _stage_native_profile(root: Path, destination: Path) -> None:

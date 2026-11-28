@@ -24,8 +24,9 @@ arbitrary substrates or whole NC systems, physical deletion or physical
 reconstruction is established.
 """
 from collections import defaultdict
+from decimal import Decimal, localcontext
 from fractions import Fraction as F
-from math import isclose, log, log1p, log2
+from math import isclose
 from pathlib import Path
 import argparse
 import json
@@ -107,21 +108,25 @@ def validate_audit(omega, weights, target, criterion):
     require(target in omega and criterion(target) is True, "NORMAL_BASELINE")
 
 
-def surprisal(p):
-    """log2(1/p) for an exact 0 < p <= 1, taken before p is rounded to binary64."""
-    excess = (1 - p) / p
-    if excess >= F(1, 2):
-        return F(log2(p.denominator) - log2(p.numerator))
-    if excess < F(1, 2 ** 53):
-        return excess / F(log(2))  # log1p(x) equals x at binary64 precision.
-    return F(log1p(float(excess)) / log(2))
+# Significant decimal digits of the entropy arithmetic; the caller rounds once to binary64.
+ENTROPY_DIGITS = 80
+
+
+def decimal_of(value):
+    """An exact Fraction at the current decimal precision."""
+    return Decimal(value.numerator) / Decimal(value.denominator)
 
 
 def entropy(fibre, weights):
-    """Exact posterior weights times their surprisals; the caller rounds once."""
+    """Shannon entropy in bits of the exact posterior, at ENTROPY_DIGITS digits."""
     mass = sum((weights[m] for m in fibre), F(0))
     posterior = [weights[m] / mass for m in fibre]
-    return sum((p * surprisal(p) for p in posterior if p > 0), F(0))
+    with localcontext() as context:
+        context.prec = ENTROPY_DIGITS
+        bits = Decimal(2).ln()
+        # p * log2(1/p) = p * (ln q - ln n) / ln 2 for p = n / q, from the exact integers.
+        return sum((decimal_of(p) * (Decimal(p.denominator).ln() - Decimal(p.numerator).ln()) / bits
+                    for p in posterior if 0 < p < 1), Decimal(0))
 
 
 def audit(omega, weights, target, observation, excision, criterion, poa):
@@ -135,8 +140,10 @@ def audit(omega, weights, target, observation, excision, criterion, poa):
     excised = excision(target)
     delta = 1 - int(criterion(excised))
     total = sum(weights.values(), F(0))
-    mean = sum((sum((weights[m] for m in group), F(0)) / total
-                * entropy(group, weights) for group in groups.values()), F(0))
+    with localcontext() as context:
+        context.prec = ENTROPY_DIGITS
+        mean = sum((decimal_of(sum((weights[m] for m in group), F(0)) / total)
+                    * entropy(group, weights) for group in groups.values()), Decimal(0))
     # This observational query concerns original complete presentations, not e(S).
     original_answer = poa.fibre_decision(
         omega, observation, criterion, observed).value
@@ -260,15 +267,26 @@ def teeth(data):
     check("honest_prefix_excision_preserved",
           prefix["delta"] == 0 and prefix["binding_bits_at_target"] == 0)
     weighted = report["unequal_prior"]
-    # A positive prior weight below the binary64 range keeps both completions possible.
-    tiny = F(1, 2 ** 1075)
-    extreme = audit(domain, {models[1]: tiny, models[2]: 1 - tiny}, models[2],
-                    q_capacity, q_capacity, lambda m: budget_decidable(domain, m), data["poa"])
+
+    def priored(weight):
+        return audit(domain, {models[1]: weight, models[2]: 1 - weight}, models[2],
+                     q_capacity, q_capacity, lambda m: budget_decidable(domain, m), data["poa"])
+    # A prior weight below the binary64 range keeps both completions possible. At 2**-1075
+    # the exact entropy is representable and stays positive; at 2**-1100 it is about 8.1e-329,
+    # below the smallest positive binary64 value, so it prints as 0.0 while the posterior
+    # still lists both completions.
+    tiny, below = F(1, 2 ** 1075), F(1, 2 ** 1100)
+    extreme, vanishing = priored(tiny), priored(below)
+    # log2(3) - 2/3 = 0.9182958340544895147...; rounded to binary64 it is 0.9182958340544896.
+    third = priored(F(1, 3))
     check("posterior_uses_declared_prior",
           weighted["posterior"] == ["1/4", "3/4"]
           and isclose(weighted["binding_bits_at_target"], 0.8112781244591328, abs_tol=1e-12)
+          and third["binding_bits_at_target"] == 0.9182958340544896
           and float(tiny) == 0 and len(extreme["fibre_capacities"]) == 2
-          and extreme["binding_bits_at_target"] > 0 and extreme["mean_binding_bits"] > 0)
+          and extreme["binding_bits_at_target"] > 0 and extreme["mean_binding_bits"] > 0
+          and vanishing["binding_bits_at_target"] == 0.0 and len(vanishing["posterior"]) == 2
+          and vanishing["posterior"][0] != "0")
 
     edge_domain = (models[2], models[3])
     view = lambda m: excise_edge(m, (1, 2))

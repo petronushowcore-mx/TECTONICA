@@ -1,8 +1,10 @@
-"""Captured Double Fibre criterion columns against facts fixed before capture.
+"""Captured Double Fibre criterion columns against a literal pair and the PoA record.
 
 The eight named checks of test_double_fibre_stitch.py take their expected
-answers from the captured rows. These tests bind both captured columns to the
-PoA fields read before capture and to one literal ordered pair.
+answers from the captured rows. Here the BCC pair is checked against the literal
+(0, 1), and every captured pair against a separate PoA history record taken after
+capture; that second check detects a column exchange inside capture but uses the
+same PoA producer, so it is not an independent table.
 """
 from pathlib import Path
 import unittest

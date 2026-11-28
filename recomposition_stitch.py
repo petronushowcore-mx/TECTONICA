@@ -432,8 +432,8 @@ def result(data):
     return {"scope": "Finite declared chain interfaces; window spans are auxiliary.",
             "commits": data["commits"], "source_provenance": data["source_provenance"], "cases": rows,
             "identity_for_new_graph": "not_established",
-            # The macro-edge is compared with the chain directly, so an empty route
-            # population cannot certify the fold; the routes are compared as well.
+            # The macro-edge is compared with the chain directly, so the report does not rest
+            # on a complete route existing; when routes exist, they are compared as well.
             "fold_retains_ordered_window_trace": trace_of(original, CHAIN) == trace_of(
                 folded, (CHAIN[0], CHAIN[-1])) and Counter(
                 trace_of(original, path) for path, _, _ in routes(original)) == Counter(

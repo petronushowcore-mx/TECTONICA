@@ -69,6 +69,27 @@ class CommonControlTests(unittest.TestCase):
         self.assertIn("PROVED_CANONICAL_OBSTRUCTION", output.getvalue())
         self.assertIn("COMMON_CONTROL_CONNECTION: PASS", output.getvalue())
 
+    def test_canonical_obstruction_uses_the_fixture_under_review(self):
+        from dataclasses import replace
+        probe, adapter = app.load(self.selected), app.adapter
+        declared = adapter.fixtures(probe)
+        canonical = declared[0]
+        self.assertEqual(adapter.report(probe, canonical)["status"], "PROVED_CANONICAL_OBSTRUCTION")
+        # A producer that moves the canonical point to a stationary one keeps the local
+        # certificates; only the obstruction step may refuse it.
+        moved = replace(canonical, x0=(adapter.Q(-1), adapter.Q(-1), adapter.Q(0)))
+        self.assertEqual(adapter.local_viability(probe, moved), (True, True), "C_MOVED_FIXTURE_LOCAL")
+        with patch.object(adapter, "fixtures", return_value=(moved,) + declared[1:]):
+            result = adapter.report(probe, moved)
+        self.assertEqual(result["status"], "NOT_ESTABLISHED", "C_CANONICAL_FIXTURE_BINDING")
+        # Wider control bounds leave the Probe VI premise U = [-1, 1]; the proof must not apply.
+        widened = replace(canonical, u_bounds=(adapter.Q(-2), adapter.Q(2)))
+        self.assertEqual(adapter.local_viability(probe, widened), (True, True), "C_WIDENED_FIXTURE_LOCAL")
+        with patch.object(adapter, "fixtures", return_value=(widened,) + declared[1:]):
+            result = adapter.report(probe, widened)
+        self.assertEqual(result, {"status": "NOT_ESTABLISHED", "reason": "canonical premises differ from Probe VI"},
+                         "C_CANONICAL_PREMISES")
+
     def test_typed_index_and_independent_target(self):
         probe, poa = app.load(self.selected), app.load_poa(self.selected)
         rows = app.catalogue(probe)

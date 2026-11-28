@@ -532,7 +532,7 @@ Individual Viability Does Not Compose: [10.17605/OSF.IO/WFBX6](https://doi.org/1
 [MIT licence](layers/ProbeVI/LICENSE), and is pinned by the root commit.
 The Double Fibre of Verification: [10.17605/OSF.IO/Z9E5N](https://doi.org/10.17605/OSF.IO/Z9E5N).
 NCNC formal/bridge pair: [10.17605/OSF.IO/NC9WH](https://doi.org/10.17605/OSF.IO/NC9WH).
-Delta E: [NC25-Delta-E](https://github.com/petronushowcore-mx/NC25-Delta-E), pinned at `2011cfe`.
+Delta E: [NC25-Delta-E](https://github.com/petronushowcore-mx/NC25-Delta-E), pinned at `d098217`.
 Mirrors of Whole Trajectories: [repository](https://github.com/petronushowcore-mx/Crown-2-Mirrors_of_whole_trajectories), pinned at `5513da4`.
 The Thousand-Year Warrior III, or The Gathering Point: [10.17605/OSF.IO/UJNKM](https://doi.org/10.17605/OSF.IO/UJNKM).
 The Body They Are Building — Part IV: [10.17605/OSF.IO/NWRKC](https://doi.org/10.17605/OSF.IO/NWRKC).
@@ -566,6 +566,7 @@ executed count and results. The mutation runner checks eleven changes and
 controls, requires all eight checks to remain present and the expected first
 failure, and writes no files. The eight checks take their expected criterion
 values from the captured rows. `python -B -m unittest -v test_double_fibre_capture`
-compares both captured columns with the PoA fields read before capture and
-requires BCC to keep composite admission without uninterrupted preservation.
+requires BCC to keep composite admission without uninterrupted preservation,
+against the literal pair `(0, 1)`, and compares every captured pair with a
+separate PoA history record.
 These commands do not establish physical identity.

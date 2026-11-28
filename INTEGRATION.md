@@ -311,10 +311,11 @@ marked source and endpoint. These are deletions in a finite model.
 
 The functional defect concerns P(e(S)); the PoA observation decision concerns
 P on original complete presentations. Point posterior entropy and its prior-
-weighted mean are distinct outputs. Both use exact posterior weights and are
-rounded to binary64 once, after the weighted logarithms are summed, so a
-positive prior weight below the binary64 range still contributes to the entropy
-of its fibre. Reconstruction is an inverse on the entire
+weighted mean are distinct outputs. Both use exact posterior weights; the
+weighted logarithms are computed and summed at 80 significant decimal digits
+and rounded to binary64 once. An exact entropy below the smallest positive
+binary64 value, about 4.9e-324, therefore prints as `0.0`, while the exact
+posterior still lists every completion. Reconstruction is an inverse on the entire
 declared finite catalogue when every observation fibre is a singleton; it does
 not reconstruct an unknown graph or execute a physical repair. Selected Identity
 witness preservation remains a separate output, not a whole-system identity claim.
@@ -602,9 +603,11 @@ adapter and runs eight named predicates with independent finite-fibre oracles.
 Its two unittest cases check the executed names/count and all predicate results.
 The standalone CLI returns failure unless exactly eight named checks pass.
 These oracles take their criterion values from the captured rows.
-`test_double_fibre_capture.py` compares both captured columns with the PoA
-fields read before capture and requires BCC to keep composite admission without
-uninterrupted preservation.
+`test_double_fibre_capture.py` requires BCC to keep composite admission without
+uninterrupted preservation, against the literal pair `(0, 1)`, and compares every
+captured pair with a separate PoA history record taken after capture; that
+second comparison detects a column exchange inside capture, but it uses the same
+PoA producer and is not an independent table.
 `break_double_fibre_stitch.py` runs eleven in-memory changes and controls,
 requiring the expected first failure and all eight checks to remain present.
 The local-variable rename must preserve the checks; a model-preparation change

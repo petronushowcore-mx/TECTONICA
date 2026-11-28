@@ -51,7 +51,7 @@ BREAKS = [
      '                and part.exit.payload == boundary.incoming.payload, "DONOR_PORTS")',
      'require(True, "DONOR_PORTS")', "Accept donor type or direction mismatch."),
     ("attachment_mapping_rejects", "require(set(mapping) == set(part.vertices),",
-     "require(True,", "Allow incomplete donor map."),
+     "require(True,", "Remove the complete-mapping refusal; an incomplete donor map then fails without it."),
     ("attachment_mapping_rejects", "require(len(set(mapping.values())) == len(mapping),",
      "require(True,", "Allow a non-injective donor map."),
     ("attachment_mapping_rejects",

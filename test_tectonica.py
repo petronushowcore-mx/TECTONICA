@@ -229,6 +229,67 @@ class ReleaseReceiptTests(unittest.TestCase):
                              b"SPECTRUM RELEASE: REFUSED fixture receipt denied\n")
             self.assertFalse(receipt.exists())
 
+    def test_failed_receipt_write_leaves_the_path_free(self):
+        with tempfile.TemporaryDirectory(prefix="tectonica-receipt-test-") as directory:
+            parent = Path(directory).resolve()
+            root, receipt = parent / "checkout", parent / "release.json"
+            child = subprocess.CompletedProcess([], 0, b"fixture stdout\n", b"fixture stderr\n")
+            open_path = Path.open
+
+            class FullVolume:
+                """Write a prefix of the receipt, then fail as a full volume would."""
+                def __init__(self, handle):
+                    self.handle = handle
+
+                def write(self, data):
+                    self.handle.write(data[:7])
+                    self.handle.flush()
+                    raise OSError(28, "fixture volume full")
+
+                def close(self):
+                    self.handle.close()
+
+            def full_volume(path, mode="r", *args, **kwargs):
+                handle = open_path(path, mode, *args, **kwargs)
+                return FullVolume(handle) if path == receipt and mode == "xb" else handle
+
+            def launch(opener):
+                output = io.TextIOWrapper(io.BytesIO(), encoding="utf-8", newline="\n", write_through=True)
+                errors = io.TextIOWrapper(io.BytesIO(), encoding="utf-8", newline="\n", write_through=True)
+                with patch.multiple(release_run, ROOT=root, checked_layers=lambda _: {},
+                                    require_clean_root=lambda _: None, git=lambda *_: "fixture-pin",
+                                    stage=lambda *_: None, source_inventory=lambda *_: {}), \
+                        patch.object(release_run.subprocess, "run", return_value=child), \
+                        patch.object(Path, "open", opener), \
+                        redirect_stdout(output), redirect_stderr(errors):
+                    return release_run.main(["--receipt", str(receipt)])
+
+            self.assertEqual(launch(full_volume), 2)
+            self.assertFalse(receipt.exists(), "T_RECEIPT_PATH_FREED")
+            self.assertEqual(launch(open_path), 0, "T_RECEIPT_RETRY_WRITES")
+            self.assertEqual(json.loads(receipt.read_bytes())["exit_code"], 0, "T_RECEIPT_RETRY_WRITES")
+
+    def test_receipt_path_loop_is_a_named_refusal(self):
+        with tempfile.TemporaryDirectory(prefix="tectonica-receipt-test-") as directory:
+            parent = Path(directory).resolve()
+            receipt = parent / "loop" / "release.json"
+            resolve = Path.resolve
+
+            def looping(path, *args, **kwargs):
+                # Python 3.10 and 3.11 raise RuntimeError for a symlink loop.
+                if path == receipt:
+                    raise RuntimeError("Symlink loop from " + repr(str(path)))
+                return resolve(path, *args, **kwargs)
+
+            stderr = io.BytesIO()
+            errors = io.TextIOWrapper(stderr, encoding="utf-8", newline="\n", write_through=True)
+            with patch.object(release_run, "checked_layers") as checks, \
+                    patch.object(Path, "resolve", looping), redirect_stderr(errors):
+                self.assertEqual(release_run.main(["--receipt", str(receipt)]), 2, "T_RECEIPT_LOOP_REFUSED")
+            checks.assert_not_called()
+            self.assertTrue(stderr.getvalue().startswith(b"SPECTRUM RELEASE: REFUSED RELEASE_RECEIPT_PATH:"),
+                            "T_RECEIPT_LOOP_REFUSED")
+
     def test_existing_receipt_is_refused_before_checking_sources(self):
         with tempfile.TemporaryDirectory(prefix="tectonica-receipt-test-") as directory:
             parent = Path(directory).resolve()

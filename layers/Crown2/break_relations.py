@@ -6,11 +6,11 @@ from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
 CASES = (
-    ("use only the final seam", "if False in word:", "if word and word[-1] is False:",
+    ("detect explicit loss only on the final seam", "if False in word:", "if word and word[-1] is False:",
      "test_ordered_loss_return_missing_and_invalid_evidence"),
     ("treat missing target labels as complete", "None if incomplete else True", "True",
      "test_fibre_needs_independent_targets_and_coverage"),
-    ("reverse refinement direction", 'else "strict_refinement"', 'else "coarser"',
+    ("report strict refinement as coarser", 'else "strict_refinement"', 'else "coarser"',
      "test_refinement_is_directional_and_invariant_under_recoding"),
     ("pool distinct witnesses", "definite.intersection_update(", "definite.update(",
      "test_join_distinguishes_split_witnesses_from_a_common_one"),
