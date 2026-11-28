@@ -20,8 +20,8 @@ The PoA catalogue and the Delta E alternatives have distinct carriers and histor
 
 ## Running from the Spectrum root
 
-The integration base is this branch, `release-deltae-crown2` on the public
-TECTONICA history, with Crown 2 as a root-bound tracked tree and the three
+The integration base is the release tag `v00.13.01` on the `main` branch of
+the public TECTONICA history, with Crown 2 as a root-bound tracked tree and the three
 source works as pinned submodules. Initialize the eleven pinned submodules as
 described in [the assembly guide](../../assembly/README.md). Use the
 standard-library Python environment supported by Spectrum.

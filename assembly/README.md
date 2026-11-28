@@ -1,6 +1,6 @@
 # Spectrum with Delta E, Crown 2 and witness routes
 
-The root of this branch is the complete TECTONICA Spectrum host on the public
+The root of this release is the complete TECTONICA Spectrum host on the public
 history (`8fdd50b` and its ancestors). Its eleven submodules are pinned:
 the seven originals, Delta E (NC25-Delta-E) and the three Crown 2 source
 works. The host reads the original Spectrum module from commit
@@ -8,7 +8,7 @@ works. The host reads the original Spectrum module from commit
 clone of this repository is sufficient.
 
 ```sh
-git -c core.autocrlf=false clone --recurse-submodules --branch release-deltae-crown2 https://github.com/petronushowcore-mx/TECTONICA.git
+git -c core.autocrlf=false clone --recurse-submodules --branch v00.13.01 https://github.com/petronushowcore-mx/TECTONICA.git
 cd TECTONICA
 python -B tectonica.py --check-only
 python -B tectonica.py

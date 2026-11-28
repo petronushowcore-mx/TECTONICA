@@ -6,6 +6,44 @@ executes. The last number grows with every release while that count stays the
 same, including releases that move a pinned commit, and starts again at `01`
 when the count changes.
 
+## v00.13.01
+
+This release adds Delta E, the Crown 2 observer with its three source works
+and the witness routes to the composition of v00.09.02, and binds release runs
+to verified snapshots.
+
+- Delta E joins as the `layers/DeltaE` submodule, pinned to the published
+  NC25-Delta-E at `2880f0bec485b187bf8fa068699aa83cf270a5b6`. The tenth
+  launcher child, `deltae_stitch.py`, runs the finite Delta E example.
+- The Crown 2 observer is the root-bound `layers/Crown2` tree. The eleventh
+  launcher child, `crown2_stitch.py`, runs it over the PoA paths and the Delta E
+  snapshot. Its three source works join as pinned submodules: Mirrors at
+  `5513da4bfd20e357f1246f3298536ceef5cb614f`, Warrior III at
+  `e3782212b631f33760209558da7dd2ded46bafdc` and Body IV at
+  `5642212f43ce8c208b0b8a5f9b41fdd71023359a`.
+- `layers/WitnessRoutes` adds a finite observer projection for callers that
+  have verified route readings.
+- The launcher checks the thirteen source bindings, each pin and a clean
+  working tree for each dependency, before the eleven children run.
+- `release_run.py` requires a clean root, makes a temporary checkout from local
+  Git sources, verifies it against the commit, runs the launcher there and
+  writes a receipt with the checked file hashes, the thirteen layer bindings
+  and the hashes of the exact output.
+- Git 2.45 or newer is required.
+- The README cover shows the new composition.
+- The composition connects thirteen published works through thirteen source
+  bindings and eleven launcher children: the nine works of v00.09.02, Delta E
+  and the three Crown 2 source works. Its middle number, `13`, equals that
+  count, and its last number starts again at `01`. The thirteen are published
+  works, counted apart from the source bindings and the launcher children:
+  Delta E runs as its own launcher child, and the Crown 2 observer executes
+  finite correspondences to Mirrors of Whole Trajectories (M1 and section 5),
+  The Thousand-Year Warrior III (C3–C4) and The Body They Are Building — Part IV
+  (sections 2–4), listed in `layers/Crown2/composition.py`.
+- The middle number moves from `09` to `13` in one step. The four new works
+  are combined into this one release instead of being added one release at a
+  time, so the numbers `10`, `11` and `12` belong to no release.
+
 ## v00.09.02
 
 The composition is unchanged: the launcher, the adapters, the tests and every

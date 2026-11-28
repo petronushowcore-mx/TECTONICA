@@ -330,11 +330,10 @@ or universal identity.
 Python 3.10 or newer and Git 2.45 or newer are required: the launcher calls
 `git --no-lazy-fetch`, and older Git refuses the option (Ubuntu 24.04 ships
 git 2.43). Python dependencies are standard-library only.
-This branch is a release candidate on the public TECTONICA history. Clone it
-with its submodules and run the launcher directly:
+Clone the release tag on `main` with its submodules and run the launcher directly:
 
 ```text
-git -c core.autocrlf=false clone --recurse-submodules --branch release-deltae-crown2 https://github.com/petronushowcore-mx/TECTONICA.git
+git -c core.autocrlf=false clone --recurse-submodules --branch v00.13.01 https://github.com/petronushowcore-mx/TECTONICA.git
 cd TECTONICA
 python -B tectonica.py --check-only
 python -B tectonica.py
@@ -344,7 +343,7 @@ python -B -O tectonica.py
 The launcher requires each submodule dependency to have the recorded commit
 and a clean working tree, including the new Delta E submodule and the three
 Crown 2 source works. The two root-bound directories `layers/ProbeVI` and
-`layers/Crown2` share the Spectrum Git root. All eleven source checks cover
+`layers/Crown2` share the Spectrum Git root. All eleven external source checks cover
 untracked and ignored files and refuse index flags that hide working files.
 The two root-bound checks cover only those directories. Use dedicated clean
 checkouts; keep results outside `layers/`.
@@ -498,6 +497,12 @@ connects eight works; its middle number is one less than that count, as
 [CHANGELOG.md](CHANGELOG.md) records, and its published tag is kept unchanged.
 v00.09.01 adds NCNC and connects nine works; its middle number equals that
 count. v00.09.02 keeps those nine works, so only its last number grows.
+v00.13.01 adds Delta E and the three Crown 2 source works and connects
+thirteen works; its middle number equals that count and its last number starts
+again at `01`. Delta E runs as its own launcher child, and the Crown 2 observer
+executes finite correspondences to the three Crown 2 works, listed in
+`layers/Crown2/composition.py`. The four new works are combined into this one release, so the
+middle number moves from `09` to `13` and no release carries `10`, `11` or `12`.
 Source bindings and launcher children
 are counted separately above. The last number grows with
 every release while that count stays the same, including releases that move a
@@ -518,6 +523,10 @@ Individual Viability Does Not Compose: [10.17605/OSF.IO/WFBX6](https://doi.org/1
 [MIT licence](layers/ProbeVI/LICENSE), and is pinned by the root commit.
 The Double Fibre of Verification: [10.17605/OSF.IO/Z9E5N](https://doi.org/10.17605/OSF.IO/Z9E5N).
 NCNC formal/bridge pair: [10.17605/OSF.IO/NC9WH](https://doi.org/10.17605/OSF.IO/NC9WH).
+Delta E: [NC25-Delta-E](https://github.com/petronushowcore-mx/NC25-Delta-E), pinned at `2880f0b`.
+Mirrors of Whole Trajectories: [repository](https://github.com/petronushowcore-mx/Crown-2-Mirrors_of_whole_trajectories), pinned at `5513da4`.
+The Thousand-Year Warrior III, or The Gathering Point: [10.17605/OSF.IO/UJNKM](https://doi.org/10.17605/OSF.IO/UJNKM).
+The Body They Are Building — Part IV: [10.17605/OSF.IO/NWRKC](https://doi.org/10.17605/OSF.IO/NWRKC).
 *Nothing Is Solid, Part VIII* shares the Severance DOI as its conceptual
 publication companion. It has no separate executable dependency here.
 These identify the source works, not a separate DOI for TECTONICA.
