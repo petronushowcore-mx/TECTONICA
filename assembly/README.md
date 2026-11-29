@@ -33,7 +33,8 @@ root files against the commit, checks all layer pins, fetches each Spectrum
 commit that the Delta E source record names, which must be in the history of
 the release commit, and runs the ordinary launcher in that checkout. It checks the snapshot again before writing the new
 receipt. The receipt records the checked Spectrum file hashes, the thirteen
-layer bindings, interpreter version, launcher arguments, exit status and SHA-256
+layer bindings, the historical Spectrum commits it fetched, interpreter version,
+launcher arguments, exit status and SHA-256
 of the exact stdout and stderr bytes. Specify a new receipt path outside the
 checkout: a path that exists in any form, a dangling or looping link
 included, is refused before any source check. An exit code of zero in the receipt records a successful launch.
@@ -42,13 +43,14 @@ the stream hashes identify the bytes of that one launch and differ between two
 honest launches; compare repeated launches by their source hashes, layer
 bindings and exit status. The receipt is written to a new file with a short
 random name beside it, drawn again when it would equal the receipt's own
-name, and published with a hard link, which never replaces an
+name in any letter case, and published with a hard link, which never replaces an
 existing file, so the receipt path holds either nothing or a complete receipt.
 The temporary file is removed after the link and after a write that fails
 inside the process, when it can be; a removal that fails is named on stderr
 while stderr can be written, and a published receipt stays published while a
 failed write or a refused link keeps its own error. A process stopped during the write can leave the temporary file, never
-a partial receipt, and a later run takes a different name. The receipt
+a partial receipt. A later run draws a new name; a draw that names a file
+already present refuses, at odds of one in 2**64 for each such file. The receipt
 directory must support hard links.
 
 The [witness-routing adapter](../layers/WitnessRoutes/README.md) adds a finite

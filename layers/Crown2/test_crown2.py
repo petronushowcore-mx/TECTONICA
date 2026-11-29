@@ -93,6 +93,15 @@ class CrownPathIntegrationTests(unittest.TestCase):
                                                      "boundary_BAA_prefix_BCC": negative},
                          "C2_JOINT_WITNESS_REPORT")
 
+    def test_joint_evidence_reads_the_boundary_it_is_given(self):
+        # AAA and BAA both preserve the covector and end at different points, so the boundary
+        # supplied decides whether AAA can witness the AAA prefix.
+        self.assertNotEqual(self.rows["AAA"]["endpoint"], self.rows["BAA"]["endpoint"])
+        own = join_path_evidence(self.native, self.readings, "AAA", "AAA")
+        self.assertEqual(own, {"status": "nonempty", "histories": ["AAA"]}, "C2_JOINT_WITNESS_BOUNDARY")
+        other = join_path_evidence(self.native, self.readings, "BAA", "AAA")
+        self.assertEqual(other, {"status": "empty", "histories": []}, "C2_JOINT_WITNESS_BOUNDARY")
+
 
 if __name__ == "__main__":
     unittest.main()

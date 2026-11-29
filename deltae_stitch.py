@@ -21,14 +21,29 @@ def spectrum_revisions(manifest):
 
 
 def blob_reader(host, root):
-    """Read path at revision from root's Git objects; None when Git has no such object there."""
-    def read(revision, path):
+    """Read path in the commit revision names, from root's Git objects.
+
+    None when Git has no object of that name. A revision:path lookup also resolves a tree,
+    so the object must first be a commit; a commit without the path refuses with Git's
+    own diagnostic.
+    """
+    def git(*args):
         try:
-            return host.git_bytes(root, 'cat-file', 'blob', revision+':'+path)
+            return host.git_bytes(root, *args)
         except host.Refusal as error:
             if not str(error).startswith('GIT_FAILED'):
                 raise
+            return error
+    def read(revision, path):
+        kind = git('cat-file', '-t', revision)
+        if isinstance(kind, Exception):
             return None
+        if kind.strip() != b'commit':
+            raise ValueError('recorded revision is not a commit: '+revision)
+        body = git('cat-file', 'blob', revision+':'+path)
+        if isinstance(body, Exception):
+            raise ValueError('recorded revision does not contain '+path+': '+str(body))
+        return body
     return read
 
 

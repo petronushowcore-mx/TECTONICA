@@ -622,7 +622,7 @@ uninterrupted preservation, against the literal pair `(0, 1)`, and compares ever
 captured pair with a separate PoA history record taken after capture; that
 second comparison detects a column exchange inside capture, but it uses the same
 PoA producer and is not an independent table.
-`break_double_fibre_stitch.py` runs eleven in-memory changes and controls,
+`break_double_fibre_stitch.py` runs twelve in-memory changes and controls,
 requiring the expected first failure, as a completed false verdict, and all
 eight checks to remain present; a check that raised is reported and not
 credited. The pin check takes only the missing-pin refusal as its verdict.

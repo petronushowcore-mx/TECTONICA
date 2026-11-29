@@ -185,13 +185,17 @@ class ReleaseReceiptTests(unittest.TestCase):
             child = subprocess.CompletedProcess([], 0, child_stdout, child_stderr)
             output = io.TextIOWrapper(io.BytesIO(), encoding="utf-8", newline="\n", write_through=True)
             errors = io.TextIOWrapper(io.BytesIO(), encoding="utf-8", newline="\n", write_through=True)
-            with patch.multiple(release_run, ROOT=root, checked_layers=lambda _: {}, recorded_spectrum_revisions=lambda *_: [],
+            historical = ["a" * 40, "b" * 40]
+            with patch.multiple(release_run, ROOT=root, checked_layers=lambda _: {},
+                                recorded_spectrum_revisions=lambda *_: historical,
                                 require_clean_root=lambda _: None, git=lambda *_: "fixture-pin",
                                 stage=lambda *_: None, source_inventory=lambda *_: {}), \
                     patch.object(release_run.subprocess, "run", return_value=child), \
                     redirect_stdout(output), redirect_stderr(errors):
                 self.assertEqual(release_run.main(["--receipt", str(receipt)]), 0)
             record = json.loads(receipt.read_bytes())
+            # The receipt names every historical commit the run staged, not the base alone.
+            self.assertEqual(record.get("historical_spectrum_commits"), historical, "T_RECEIPT_HISTORICAL_COMMITS")
             # Distinct streams, so a digest taken from the other stream cannot match.
             self.assertNotEqual(sha256(child_stdout).hexdigest(), sha256(child_stderr).hexdigest(),
                                 "T_RECEIPT_DISTINCT_STREAMS")
@@ -519,6 +523,43 @@ class ReleaseReceiptTests(unittest.TestCase):
             self.assertEqual(receipt.read_bytes(), b"complete receipt\n", "T_RECEIPT_NAME_PUBLISHED")
             self.assertEqual([p.name for p in parent.iterdir()], [receipt.name], "T_RECEIPT_NAME_PUBLISHED")
 
+    def test_receipt_is_never_staged_at_its_own_name_in_another_case(self):
+        # A receipt whose name differs from the first draw only in letter case: a case-insensitive
+        # directory gives both one entry, so the draw is taken again. The file a stopped write
+        # leaves shows which draw was taken, so the check also bites on a case-sensitive directory.
+        script = "\n".join((
+            "import os, sys",
+            "from pathlib import Path",
+            "from unittest.mock import patch",
+            "import release_run",
+            "receipt = Path(sys.argv[1])",
+            "draws = iter(('0123456789abcdef', 'fedcba9876543210'))",
+            "open_path = Path.open",
+            "class Killed:",
+            "    def __init__(self, handle):",
+            "        self.handle = handle",
+            "    def write(self, data):",
+            "        self.handle.write(data[:7])",
+            "        self.handle.flush()",
+            "        os._exit(91)",
+            "def opener(path, mode='r', *args, **kwargs):",
+            "    handle = open_path(path, mode, *args, **kwargs)",
+            "    return Killed(handle) if mode == 'xb' else handle",
+            "with patch.object(release_run.secrets, 'token_hex', lambda nbytes: next(draws)), \\",
+            "        patch.object(Path, 'open', opener):",
+            "    release_run.publish_receipt(receipt, b'complete receipt\\n')",
+            "os._exit(0)",
+        ))
+        with tempfile.TemporaryDirectory(prefix="tectonica-receipt-test-") as directory:
+            parent = Path(directory).resolve()
+            receipt = parent / ".0123456789ABCDEF.tmp"
+            killed = subprocess.run([sys.executable, "-B", "-c", script, str(receipt)],
+                                    cwd=Path(release_run.__file__).resolve().parent,
+                                    stdin=subprocess.DEVNULL, capture_output=True, timeout=120)
+            self.assertEqual(killed.returncode, 91, killed.stderr.decode("utf-8", "replace"))
+            self.assertEqual([p.name for p in parent.iterdir()], [".fedcba9876543210.tmp"],
+                             "T_RECEIPT_NAME_NEVER_STAGED T_RECEIPT_NAME_CASE")
+
     def test_failing_stderr_does_not_replace_the_receipt_result(self):
         class Closed(io.TextIOBase):
             def write(self, text):
@@ -614,7 +655,7 @@ class DeltaESourceTests(unittest.TestCase):
                         live=b"current launcher\n")
 
     def history(self, parent):
-        """A repository with commits first, second (HEAD of main) and side (a branch off first)."""
+        """A repository with commits first, second (HEAD of the initial branch) and side (a branch off first)."""
         root = parent / "source"
         root.mkdir()
         app.git(root, "init", "--quiet", "--template=")
@@ -654,6 +695,26 @@ class DeltaESourceTests(unittest.TestCase):
             with self.assertRaisesRegex(app.Refusal, "^RELEASE_SOURCE_REVISION: .* is not in this checkout$",
                                         msg="T_RELEASE_REVISION_MISSING"):
                 record("e" * 40)
+            # HEAD is its own merge base; only a full commit id names one commit.
+            with self.assertRaisesRegex(app.Refusal, "^RELEASE_SOURCE_REVISION: HEAD is not a full commit id$",
+                                        msg="T_RELEASE_REVISION_FULL_COMMIT"):
+                record("HEAD")
+
+    def test_the_git_reader_reads_a_path_only_in_a_commit(self):
+        import deltae_stitch
+        with tempfile.TemporaryDirectory(prefix="tectonica-reader-test-") as directory:
+            root, names = self.history(Path(directory).resolve())
+            read = deltae_stitch.blob_reader(app, root)
+            self.assertEqual(read(names["first"], "first.txt"), b"first blob\n", "T_DELTAE_READER_COMMIT")
+            # A tree holding the same file resolves revision:path too; it is not a commit.
+            tree = app.git(root, "rev-parse", names["first"] + "^{tree}")
+            with self.assertRaisesRegex(ValueError, "^recorded revision is not a commit: " + tree + "$",
+                                        msg="T_DELTAE_READER_TREE"):
+                read(tree, "first.txt")
+            with self.assertRaisesRegex(ValueError, "^recorded revision does not contain second.txt: GIT_FAILED",
+                                        msg="T_DELTAE_READER_PATH"):
+                read(names["first"], "second.txt")
+            self.assertIsNone(read("e" * 40, "first.txt"), "T_DELTAE_READER_ABSENT")
 
     def test_stage_fetches_every_named_historical_commit(self):
         with tempfile.TemporaryDirectory(prefix="tectonica-clone-test-") as directory:

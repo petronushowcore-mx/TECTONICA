@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 
 sys.dont_write_bytecode = True
 
-from deltae_stitch import BASE, spectrum_revisions
+from deltae_stitch import BASE, FULL_COMMIT, spectrum_revisions
 from tectonica import ROOT, ROOT_BOUND_LAYERS, Refusal, checked_layers, git, git_bytes
 
 
@@ -68,6 +68,9 @@ def recorded_spectrum_revisions(root, layers):
     """The Spectrum commits the pinned Delta E source record names; each must be in HEAD's history."""
     named = spectrum_revisions(json.loads((layers["DeltaE"][0] / "sources.json").read_bytes()))
     for commit in named:
+        # A name such as HEAD is its own merge base; only a full commit id names one commit.
+        if type(commit) is not str or not FULL_COMMIT.fullmatch(commit):
+            raise Refusal("RELEASE_SOURCE_REVISION: " + str(commit) + " is not a full commit id")
         try:
             base = git(root, "merge-base", commit, "HEAD")
         except Refusal as error:
@@ -131,9 +134,9 @@ def run_release(root, receipt):
             raise Refusal("RELEASE_SNAPSHOT_CHANGED")
 
     record = {
-        "schema": "spectrum.release-run.v1",
+        "schema": "spectrum.release-run.v2",
         "spectrum_commit": revision,
-        "historical_spectrum_commit": BASE,
+        "historical_spectrum_commits": historical,
         "sources_sha256": files,
         "layer_pins": pins,
         "python_version": list(sys.version_info[:3]),
@@ -152,7 +155,8 @@ def publish_receipt(receipt, body):
 
     The temporary file has a short random name, created exclusively in the receipt's
     directory, so neither a long receipt name nor a file left by an earlier process can
-    stop the write; a draw equal to the receipt's own name is drawn again. A file this
+    stop the write; a draw equal to the receipt's own name in any letter case is drawn
+    again, because a case-insensitive directory gives both spellings one entry. A file this
     call did not create is never touched: a draw that names one refuses instead, at odds
     of one in 2**64 for each file present under such a name. The final path appears only
     complete: os.link refuses an existing destination, and a process stopped before the
@@ -163,7 +167,7 @@ def publish_receipt(receipt, body):
     """
     while True:
         sibling = receipt.with_name(".%s.tmp" % secrets.token_hex(8))
-        if sibling.name != receipt.name:
+        if sibling.name.casefold() != receipt.name.casefold():
             break
     handle = sibling.open("xb")  # exclusive: an existing file of that name refuses the write
     try:

@@ -13,7 +13,7 @@ and the witness routes to the composition of v00.09.02, and binds release runs
 to verified snapshots.
 
 - Delta E joins as the `layers/DeltaE` submodule, pinned to the published
-  NC25-Delta-E at `cf09b9db20693e5d53ead893c2c29f1634ebadf8`. The tenth
+  NC25-Delta-E at `684be484076a7625d382ab7f44a8b6f263d7b8b6`. The tenth
   launcher child, `deltae_stitch.py`, runs the finite Delta E example.
 - The Crown 2 observer is the root-bound `layers/Crown2` tree. The eleventh
   launcher child, `crown2_stitch.py`, runs it over the PoA paths and the Delta E
@@ -24,7 +24,7 @@ to verified snapshots.
 - `layers/WitnessRoutes` adds a finite observer projection for callers that
   have verified route readings. Its report names the reading scope (lineage,
   epoch, scale and recipient) and the witness generation of each reading.
-- The PoA submodule moves to `2647846060cbdaf4d8205af9bdc7c4cc4349638a`. Its
+- The PoA submodule moves to `7fc496d0062f30507880048ef2a35293ab3246e0`. Its
   seam audit requires the enumerated typed words to be distinct and complete
   at every length, lifts every history to exactly one occurrence per position
   `k`, carrying schema `k` from time `k` to `k + 1` and read field by field,
@@ -35,20 +35,24 @@ to verified snapshots.
   seam identifiers and membership bits each equal the history's own, in order.
   The audit keeps its 29 named checks and its certificate byte for byte, and
   writes the certificate atomically through a temporary file with a short
-  random name, drawn again when it equals the destination's name; a warning
-  about a temporary file that cannot be written leaves the write error as
-  the reported one. Its bundle gate reads the optimisation level inside each
+  random name, drawn again when it equals the destination's name in any
+  letter case; a warning about a temporary file that cannot be removed leaves
+  the write error as the reported one. Its bundle gate reads the optimisation level inside each
   entry-point run while an inherited `PYTHONOPTIMIZE` is set, and applies
   thirteen mutations and one negative control.
 - The Delta E adapter compares each Spectrum file that Delta E records with
   the blob at the commit its row names and with the working tree; the two
   copies of the root `tectonica.py` keep the historical base commit and are
-  compared with its blob only. A change to one of those files stops the
+  compared with its blob only. A row must name a commit: a tree that holds
+  the same file is refused, and a commit without the file is named with
+  Git's own message. A change to one of those files stops the
   Delta E and Crown 2 children until a Spectrum commit holds the new bytes,
   Delta E records them under that commit and a later Spectrum commit pins
   that Delta E revision; the README states this. The Double Fibre judge and
   battery took that path in this release: Delta E records them under
-  `e44d769a7183cc55c54c5f2198a0390f00f27851`.
+  `1fd0de2c1a79dfdabfdee2e0bff01a2c220dcf1b`. The battery requires one fibre
+  row per attained value, so a false row cannot hide behind a correct one with
+  the same visible value, and the judge runs twelve cases.
 - Several checks of the existing connections now compare against independent
   facts or the subject's own data. A new host test module,
   `test_double_fibre_capture.py`, checks the captured BCC criterion pair
@@ -77,23 +81,28 @@ to verified snapshots.
   pin check takes only the missing-pin refusal as its verdict, and the
   recomposition refusal helper and the common-control target check pass any
   other exception or refusal on as an error; the recomposition mutation that
-  removed the complete-mapping refusal, which was caught only by the crash
-  that followed, now completes the map silently and is caught by the check. The Person adapter checks the
+  removed the complete-mapping refusal, which was caught only by the
+  injectivity refusal that followed, now completes the map with fresh
+  vertices, so the attachment is accepted and the check reports it. The Person adapter checks the
   selected route on the route itself instead of enumerating every route of
   the graph.
 - The launcher tests check the exact ordered list of the eleven child
   commands. The release receipt tests read back the stream hashes of a written
   receipt and stage a release whose historical commit differs from the release
   commit. A Crown 2 test reads the published joint witness answer for the BCC
-  query, and the witness-route filter reads a one-shot record for every case.
+  query, and another asks for the AAA prefix at two boundaries, so the answer
+  depends on the boundary supplied. The witness-route filter reads a one-shot
+  record for every case.
 - The launcher checks the thirteen source bindings, each pin and a clean
   working tree for each dependency, before the eleven children run.
 - `release_run.py` requires a clean root, makes a temporary checkout from local
   Git sources, verifies it against the commit, runs the launcher there and
-  writes a receipt with the checked file hashes, the thirteen layer bindings
-  and the hashes of the exact output. The receipt is written to a temporary
+  writes a receipt with the checked file hashes, the thirteen layer bindings,
+  every historical Spectrum commit it fetched and the hashes of the exact
+  output. Each such commit must be a full commit id in the history of the
+  release commit. The receipt is written to a temporary
   file with a short random name, drawn again when it equals the receipt's
-  own name, and published with a hard link that never replaces an existing
+  own name in any letter case, and published with a hard link that never replaces an existing
   file; a temporary file that cannot be removed is named while stderr can be
   written, and changes neither the result of a published receipt nor the
   error of a failed one. The receipt path must not exist in any form, a
