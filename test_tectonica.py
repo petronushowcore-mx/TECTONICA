@@ -660,7 +660,10 @@ class DeltaESourceTests(unittest.TestCase):
             parent = Path(directory).resolve()
             root, names = self.history(parent)
             snapshot = parent / "snapshot"
-            release_run.stage(root, snapshot, names["second"], {}, [names["first"], names["side"]])
+            # The base is one of the named commits here, so a stage that fetches only the base
+            # still reads that one and misses the other, which the assertion below names.
+            with patch.object(release_run, "BASE", names["first"]):
+                release_run.stage(root, snapshot, names["second"], {}, [names["first"], names["side"]])
             for label in ("first", "side"):
                 try:
                     body = app.git_bytes(snapshot, "cat-file", "blob", names[label] + ":" + label + ".txt")
