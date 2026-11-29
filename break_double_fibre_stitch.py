@@ -1,4 +1,8 @@
-"""Eleven in-memory model changes and controls for eight Double Fibre checks."""
+"""Eleven in-memory model changes and controls for eight Double Fibre checks.
+
+A change counts as detected only when its first red check completed with a false
+verdict; a check that raised reached no verdict and is reported, not credited.
+"""
 import ast
 import json
 from pathlib import Path
@@ -51,6 +55,7 @@ def main():
         count = original.count(old)
         details = []
         first = "ANCHOR_CARDINALITY"
+        errored = False
         parsed = False
         equivalent = None
         if count == 1:
@@ -64,7 +69,9 @@ def main():
                 else:
                     details = battery.rows(battery.evaluate(changed), snapshot, df)
                 parsed = True
-                first = next((row["name"] for row in details if not row["ok"]), None)
+                red = next((row for row in details if not row["ok"]), None)
+                first = None if red is None else red["name"]
+                errored = red is not None and "detail" in red
                 if marker == "SURVIVE":
                     equivalent = rename_equivalent(original, changed)
             except Exception as error:
@@ -73,13 +80,15 @@ def main():
         if marker == "SURVIVE":
             okay = alive and first is None and equivalent is True
         elif marker == "REACH":
+            # Reach shows only that the changed site runs; a raised check shows it too.
             okay = alive and first == "DECLARED_DOMAIN"
         else:
-            okay = alive and first == marker
-        reports.append({"name": label, "expected": marker, "first_red": first,
+            okay = alive and first == marker and not errored
+        reports.append({"name": label, "expected": marker, "first_red": first, "first_red_raised": errored,
                         "ok": bool(okay), "parsed": parsed, "alive": bool(alive),
                         "anchor_count": count, "equivalence": equivalent, "checks": details})
-        print(("PASS " if okay else "FAIL ") + label + " first=" + str(first) + " expected=" + marker)
+        print(("PASS " if okay else "FAIL ") + label + " first=" + str(first)
+              + (" (raised)" if errored else "") + " expected=" + marker)
     okay = baseline_ok and len(reports) == 11 and all(row["ok"] for row in reports)
     print(json.dumps({"baseline": baseline, "baseline_ok": baseline_ok,
                       "mutations": reports, "ok": okay}, indent=2))
