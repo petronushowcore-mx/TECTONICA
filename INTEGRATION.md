@@ -546,8 +546,9 @@ examples are deliberately small. No arbitrary schedule-input CLI is provided.
 
 `python -B break_recomposition_stitch.py` runs 34 copied model mutations and
 controls against the finite recomposition adapter, once normally and once with
-`-O`. Each negative case requires its expected first named failure. The
-literal-assignment reordering control must preserve all checks, the reach
+`-O`. Each negative case requires its expected first named failure, reached
+as a verdict: an exception other than the adapter's own refusal stops the
+teeth instead of failing a check. The literal-assignment reordering control must preserve all checks, the reach
 control must reach the changed line, and deleting one named check must be
 refused by the executed-count check. Mutation anchors are tied to this adapter
 version. These cases test the finite model and its refusals, not a general

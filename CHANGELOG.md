@@ -76,7 +76,9 @@ to verified snapshots.
   verdict; a check that raised is reported and not credited. The Double Fibre
   pin check takes only the missing-pin refusal as its verdict, and the
   recomposition refusal helper and the common-control target check pass any
-  other exception or refusal on as an error. The Person adapter checks the
+  other exception or refusal on as an error; the recomposition mutation that
+  removed the complete-mapping refusal, which was caught only by the crash
+  that followed, now completes the map silently and is caught by the check. The Person adapter checks the
   selected route on the route itself instead of enumerating every route of
   the graph.
 - The launcher tests check the exact ordered list of the eleven child
