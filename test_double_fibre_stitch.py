@@ -34,17 +34,19 @@ def rows(app, snapshot, df):
         except Exception as exc:
             results.append({"name": name, "ok": False, "detail": type(exc).__name__ + ": " + str(exc)})
     def pin_inventory():
-        absent = SimpleNamespace(commits=dict(snapshot["commits"]))
-        absent.commits.pop("DoubleFibre", None)
-        try:
-            app.require_df_pin(absent)
-        except app.tectonica.Refusal:
-            pass
-        else:
+        # Only the refusal of a missing DoubleFibre pin is a verdict here; any other
+        # refusal or exception reaches no verdict and is recorded as this check's error.
+        def refused(commits):
+            try:
+                app.require_df_pin(SimpleNamespace(commits=commits))
+            except app.tectonica.Refusal as error:
+                if str(error) != "PIN_REQUIRED: DoubleFibre":
+                    raise
+                return True
             return False
-        present = SimpleNamespace(commits=dict(snapshot["commits"]))
-        app.require_df_pin(present)
-        return True
+        absent = dict(snapshot["commits"])
+        absent.pop("DoubleFibre", None)
+        return refused(absent) and not refused(dict(snapshot["commits"]))
     def declarations():
         expected_words = {a+b+c for a in "ABC" for b in "ABC" for c in "ABC"}
         for names in (("uninterrupted",), ("uninterrupted", "composite")):
