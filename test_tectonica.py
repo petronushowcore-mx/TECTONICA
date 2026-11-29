@@ -177,7 +177,7 @@ class ReleaseReceiptTests(unittest.TestCase):
                 self.fail("T_STAGE_HISTORICAL_BLOB: " + str(error))
             self.assertEqual(staged, historical_body, "T_STAGE_HISTORICAL_BLOB")
 
-    def test_written_receipt_hashes_each_child_stream(self):
+    def test_written_receipt_names_its_history_and_hashes_each_child_stream(self):
         with tempfile.TemporaryDirectory(prefix="tectonica-receipt-test-") as directory:
             parent = Path(directory).resolve()
             root, receipt = parent / "checkout", parent / "release.json"
@@ -699,6 +699,17 @@ class DeltaESourceTests(unittest.TestCase):
             with self.assertRaisesRegex(app.Refusal, "^RELEASE_SOURCE_REVISION: HEAD is not a full commit id$",
                                         msg="T_RELEASE_REVISION_FULL_COMMIT"):
                 record("HEAD")
+            # A revision that is not text refuses by name; an unchecked sort of the mixed set would
+            # raise TypeError, which no release handler names.
+            try:
+                record(names["first"], 7)
+                refusal = "none"
+            except app.Refusal as error:
+                refusal = str(error)
+            except TypeError as error:
+                refusal = "TypeError: " + str(error)
+            self.assertEqual(refusal, "RELEASE_SOURCE_REVISION: the Delta E source record has a row "
+                             "without a string work and revision", "T_RELEASE_REVISION_TEXT")
 
     def test_the_git_reader_reads_a_path_only_in_a_commit(self):
         import deltae_stitch

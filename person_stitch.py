@@ -57,10 +57,14 @@ def rows(data):
         for e in costly.edges))
 
     def refused(operation, kind, text):
+        """True for the named refusal, False when the call completes; a refusal of the same
+        class with another text, and any other exception, propagates and reaches no verdict."""
         try:
             operation()
         except kind as error:
-            return str(error) == text
+            if str(error) == text:
+                return True
+            raise
         return False
 
     def report(graph, path):

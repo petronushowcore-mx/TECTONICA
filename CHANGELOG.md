@@ -13,7 +13,7 @@ and the witness routes to the composition of v00.09.02, and binds release runs
 to verified snapshots.
 
 - Delta E joins as the `layers/DeltaE` submodule, pinned to the published
-  NC25-Delta-E at `684be484076a7625d382ab7f44a8b6f263d7b8b6`. The tenth
+  NC25-Delta-E at `6d50445ee98c7898a1ef7286b95dc5b046c838b6`. The tenth
   launcher child, `deltae_stitch.py`, runs the finite Delta E example.
 - The Crown 2 observer is the root-bound `layers/Crown2` tree. The eleventh
   launcher child, `crown2_stitch.py`, runs it over the PoA paths and the Delta E
@@ -24,10 +24,11 @@ to verified snapshots.
 - `layers/WitnessRoutes` adds a finite observer projection for callers that
   have verified route readings. Its report names the reading scope (lineage,
   epoch, scale and recipient) and the witness generation of each reading.
-- The PoA submodule moves to `7fc496d0062f30507880048ef2a35293ab3246e0`. Its
+- The PoA submodule moves to `12118dd19447fbed52596dfa66d83fb39d2b454a`. Its
   seam audit requires the enumerated typed words to be distinct and complete
   at every length, lifts every history to exactly one occurrence per position
-  `k`, carrying schema `k` from time `k` to `k + 1` and read field by field,
+  `k`, carrying schema `k` from time `k` to `k + 1` as exact integers and read
+  field by field,
   checks that the acting view and the recorded snapshot each equal the
   history's first source followed by every seam's destination on every
   enumerated history, that the emission computed from the membership word equals the
@@ -39,7 +40,7 @@ to verified snapshots.
   letter case; a warning about a temporary file that cannot be removed leaves
   the write error as the reported one. Its bundle gate reads the optimisation level inside each
   entry-point run while an inherited `PYTHONOPTIMIZE` is set, and applies
-  thirteen mutations and one negative control.
+  fourteen mutations and one negative control.
 - The Delta E adapter compares each Spectrum file that Delta E records with
   the blob at the commit its row names and with the working tree; the two
   copies of the root `tectonica.py` keep the historical base commit and are
@@ -48,7 +49,8 @@ to verified snapshots.
   Git's own message. A change to one of those files stops the
   Delta E and Crown 2 children until a Spectrum commit holds the new bytes,
   Delta E records them under that commit and a later Spectrum commit pins
-  that Delta E revision; the README states this. The Double Fibre judge and
+  that Delta E revision together with the Crown 2 native profile digest;
+  the README states this. The Double Fibre judge and
   battery took that path in this release: Delta E records them under
   `1fd0de2c1a79dfdabfdee2e0bff01a2c220dcf1b`. The battery requires one fibre
   row per attained value, so a false row cannot hide behind a correct one with
@@ -77,7 +79,9 @@ to verified snapshots.
   baselines. The two mutation runners accept the deletion control only on the
   adapter's own `TEETH_COUNT` refusal. The Person and Double Fibre mutation
   judges credit a change only when its first red check completed with a false
-  verdict; a check that raised is reported and not credited. The Double Fibre
+  verdict; a check that raised is reported and not credited. Person's refusal
+  helper passes a refusal with another reason on as an error, and its break
+  runner shows such a refusal reported, not credited. The Double Fibre
   pin check takes only the missing-pin refusal as its verdict, and the
   recomposition refusal helper and the common-control target check pass any
   other exception or refusal on as an error; the recomposition mutation that
@@ -91,8 +95,8 @@ to verified snapshots.
   selected route on the route itself instead of enumerating every route of
   the graph.
 - The launcher tests check the exact ordered list of the eleven child
-  commands. The release receipt tests read back the stream hashes of a written
-  receipt and stage a release whose historical commit differs from the release
+  commands. The release receipt tests read back the historical commits and the
+  stream hashes of a written receipt and stage a release whose historical commit differs from the release
   commit. A Crown 2 test reads the published joint witness answer for the BCC
   query, and another asks for the AAA prefix at two boundaries, so the answer
   depends on the boundary supplied. The witness-route filter reads a one-shot
@@ -103,8 +107,10 @@ to verified snapshots.
   Git sources, verifies it against the commit, runs the launcher there and
   writes a receipt with the checked file hashes, the thirteen layer bindings,
   every historical Spectrum commit it fetched and the hashes of the exact
-  output. Each such commit must be a full commit id in the history of the
-  release commit. The receipt is written to a temporary
+  output; its schema is `spectrum.release-run.v2`, whose list
+  `historical_spectrum_commits` replaces the single base of v1. Each such
+  commit must be a full commit id in the history of the release commit, and
+  a source record row without a string work and revision is refused by name. The receipt is written to a temporary
   file with a short random name, drawn again when it equals the receipt's
   own name in any letter case, and published with a hard link that never replaces an existing
   file; a temporary file that cannot be removed is named while stderr can be

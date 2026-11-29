@@ -405,7 +405,11 @@ comments and verification tools included, stops `deltae_stitch.py` and
 mismatch`, or, for an uncommitted change under the root-bound `layers/ProbeVI`,
 earlier with `DEPENDENCY_DIRTY: ProbeVI`. Keeping such a change takes three
 steps: a Spectrum commit holds the new bytes, Delta E records them under that
-commit, and a later Spectrum commit pins that Delta E revision. `release_run.py`
+commit, and a later Spectrum commit pins that Delta E revision together with
+its native profile digest, `PROFILE_SHA256` in `layers/Crown2/adapter.py`. The
+retained copies lie under Delta E's `self_observation`, so every such refresh
+changes that digest, and Crown 2 refuses a stale one with `unsupported native
+profile bytes`. `release_run.py`
 refuses a recorded commit that is not in the history of the release commit.
 
 The root package, Python, Git and their runtime environment must be trusted.
@@ -536,7 +540,7 @@ Individual Viability Does Not Compose: [10.17605/OSF.IO/WFBX6](https://doi.org/1
 [MIT licence](layers/ProbeVI/LICENSE), and is pinned by the root commit.
 The Double Fibre of Verification: [10.17605/OSF.IO/Z9E5N](https://doi.org/10.17605/OSF.IO/Z9E5N).
 NCNC formal/bridge pair: [10.17605/OSF.IO/NC9WH](https://doi.org/10.17605/OSF.IO/NC9WH).
-Delta E: [NC25-Delta-E](https://github.com/petronushowcore-mx/NC25-Delta-E), pinned at `684be48`.
+Delta E: [NC25-Delta-E](https://github.com/petronushowcore-mx/NC25-Delta-E), pinned at `6d50445`.
 Mirrors of Whole Trajectories: [repository](https://github.com/petronushowcore-mx/Crown-2-Mirrors_of_whole_trajectories), pinned at `5513da4`.
 The Thousand-Year Warrior III, or The Gathering Point: [10.17605/OSF.IO/UJNKM](https://doi.org/10.17605/OSF.IO/UJNKM).
 The Body They Are Building — Part IV: [10.17605/OSF.IO/NWRKC](https://doi.org/10.17605/OSF.IO/NWRKC).
@@ -566,7 +570,7 @@ python -B -O break_double_fibre_stitch.py
 ```
 
 The test module runs eight named checks; its two unittest cases check their
-executed count and results. The mutation runner checks eleven changes and
+executed count and results. The mutation runner checks twelve changes and
 controls, requires all eight checks to remain present and the expected first
 failure, and writes no files. The eight checks take their expected criterion
 values from the captured rows. `python -B -m unittest -v test_double_fibre_capture`

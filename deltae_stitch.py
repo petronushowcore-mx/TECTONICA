@@ -16,14 +16,22 @@ FULL_COMMIT = re.compile(r'[0-9a-f]{40}|[0-9a-f]{64}')
 
 
 def spectrum_revisions(manifest):
-    """The Spectrum commits that the Delta E source record names, sorted."""
+    """The Spectrum commits that the Delta E source record names, sorted.
+
+    Every row must be an object with a string work and revision, so a malformed record
+    refuses here with ValueError before any revision is compared or sorted.
+    """
+    if (type(manifest) is not list or any(type(row) is not dict or type(row.get('work')) is not str
+                                          or type(row.get('revision')) is not str for row in manifest)):
+        raise ValueError('the Delta E source record has a row without a string work and revision')
     return sorted({row['revision'] for row in manifest if row['work']=='Spectrum'})
 
 
 def blob_reader(host, root):
     """Read path in the commit revision names, from root's Git objects.
 
-    None when Git has no object of that name. A revision:path lookup also resolves a tree,
+    None when Git's object-type lookup fails: no object of that name, or no repository at
+    root. A revision:path lookup also resolves a tree,
     so the object must first be a commit; a commit without the path refuses with Git's
     own diagnostic.
     """

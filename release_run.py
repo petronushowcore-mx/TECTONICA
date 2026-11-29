@@ -66,7 +66,10 @@ def layer_pins(selected):
 
 def recorded_spectrum_revisions(root, layers):
     """The Spectrum commits the pinned Delta E source record names; each must be in HEAD's history."""
-    named = spectrum_revisions(json.loads((layers["DeltaE"][0] / "sources.json").read_bytes()))
+    try:
+        named = spectrum_revisions(json.loads((layers["DeltaE"][0] / "sources.json").read_bytes()))
+    except ValueError as error:
+        raise Refusal("RELEASE_SOURCE_REVISION: " + str(error)) from error
     for commit in named:
         # A name such as HEAD is its own merge base; only a full commit id names one commit.
         if type(commit) is not str or not FULL_COMMIT.fullmatch(commit):
@@ -154,9 +157,10 @@ def publish_receipt(receipt, body):
     """Write the receipt beside its path, then publish it with one link that never replaces.
 
     The temporary file has a short random name, created exclusively in the receipt's
-    directory, so neither a long receipt name nor a file left by an earlier process can
-    stop the write; a draw equal to the receipt's own name in any letter case is drawn
-    again, because a case-insensitive directory gives both spellings one entry. A file this
+    directory, so a long receipt name cannot stop the write; a draw equal to the receipt's
+    own name in any letter case is drawn again, because a case-insensitive directory gives
+    both spellings one entry. A file left by an earlier process stops the write only when a
+    draw names it, as below. A file this
     call did not create is never touched: a draw that names one refuses instead, at odds
     of one in 2**64 for each file present under such a name. The final path appears only
     complete: os.link refuses an existing destination, and a process stopped before the

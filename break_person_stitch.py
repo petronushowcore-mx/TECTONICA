@@ -74,6 +74,14 @@ def run(data=None):
         reached.add(expected)
         print("BREAK %02d first_red=%s" % (number, expected))
     require(reached == set(order), "UNCOVERED_NAMED_CHECK")
+    # A refusal of the route class with another reason is no verdict on COMPLETE_PATH: it is
+    # reported as a raised check, never credited as the detection a lost route guard gives.
+    require(source.count('raise Refusal("COMPLETE_SELECTED_ROUTE")') == 1, "FOREIGN_REFUSAL_ANCHOR")
+    with patch.object(app, "person_adapter", evaluate(source.replace(
+            'raise Refusal("COMPLETE_SELECTED_ROUTE")', 'raise Refusal("ANOTHER_REASON")'))):
+        foreign = [r for r in app.rows(data) if not r["ok"]]
+    require(bool(foreign) and foreign[0]["name"] == "COMPLETE_PATH"
+            and foreign[0]["detail"] != "predicate was not true", "FOREIGN_REFUSAL_CREDITED")
     # Equivalent changes survive; a correct negative verdict still computes.
     with patch.object(app, "person_adapter", evaluate(source.replace(
             "person.Window(w.cost, w.span)", "person.Window(w.cost + 0, w.span)"))):
@@ -84,7 +92,8 @@ def run(data=None):
          redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()) as error:
         require(app.main([]) == 2 and "REFUSED PIN_REQUIRED: Person" in error.getvalue(),
                 "CHILD_REFUSAL_NOT_PROPAGATED")
-    print("controls: equivalent change survives; scientific rejection computes; missing pin refuses")
+    print("controls: a foreign refusal is reported; equivalent change survives; "
+          "scientific rejection computes; missing pin refuses")
     print("breaks: %d/%d; checks covered: %d/%d" %
           (EXPECTED_BREAKS, EXPECTED_BREAKS, len(reached), app.EXPECTED_TEETH))
     return 0

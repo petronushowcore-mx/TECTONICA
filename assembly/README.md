@@ -35,7 +35,10 @@ the release commit, and runs the ordinary launcher in that checkout. It checks t
 receipt. The receipt records the checked Spectrum file hashes, the thirteen
 layer bindings, the historical Spectrum commits it fetched, interpreter version,
 launcher arguments, exit status and SHA-256
-of the exact stdout and stderr bytes. Specify a new receipt path outside the
+of the exact stdout and stderr bytes. Its schema is `spectrum.release-run.v2`:
+v1 named only the base in the string `historical_spectrum_commit`, v2 lists
+every fetched commit in `historical_spectrum_commits`, so a reader of v1 reads
+the list instead. Specify a new receipt path outside the
 checkout: a path that exists in any form, a dangling or looping link
 included, is refused before any source check. An exit code of zero in the receipt records a successful launch.
 The launcher output includes absolute paths under the temporary checkout, so
