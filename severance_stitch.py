@@ -284,9 +284,9 @@ def teeth(data):
         return audit(domain, {models[1]: weight, models[2]: 1 - weight}, models[2],
                      q_capacity, q_capacity, lambda m: budget_decidable(domain, m), data["poa"])
     # A prior weight below the binary64 range keeps both completions possible. At 2**-1075
-    # the exact entropy is representable and stays positive; at 2**-1100 it is about 8.1e-329,
-    # below 2**-1075, half the smallest positive binary64 value, so it prints as 0.0 while
-    # the posterior still lists both completions.
+    # the exact entropy, about 538.2 units of 2**-1074, rounds to 538 such units and stays
+    # positive; at 2**-1100 it is about 8.1e-329, below 2**-1075, half the smallest positive
+    # binary64 value, so it prints as 0.0 while the posterior still lists both completions.
     tiny, below = F(1, 2 ** 1075), F(1, 2 ** 1100)
     extreme, vanishing = priored(tiny), priored(below)
     # log2(3) - 2/3 = 0.9182958340544895147...; rounded to binary64 it is 0.9182958340544896.

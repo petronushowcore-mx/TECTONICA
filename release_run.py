@@ -4,6 +4,7 @@ from hashlib import new as new_hash, sha256
 import json
 import os
 from pathlib import Path
+import secrets
 import stat
 import subprocess
 import sys
@@ -129,12 +130,18 @@ def run_release(root, receipt):
 def publish_receipt(receipt, body):
     """Write the receipt beside its path, then publish it with one link that never replaces.
 
-    The final path appears only complete: os.link refuses an existing destination, and a
-    process interrupted before the link leaves at most the sibling file. The sibling is
-    removed after the link and after any failure once it exists.
+    The temporary file has a short random name, created exclusively in the receipt's
+    directory, so neither a long receipt name nor a file left by an earlier process can
+    stop the write, and a file this call did not create is never touched: a name
+    collision, at odds of one in 2**64, refuses instead. The final path appears only
+    complete: os.link refuses an existing destination, and a process stopped before the
+    link leaves at most the temporary file. The temporary file is removed after the link
+    and after a failed write when that is possible; a removal that fails is named on
+    stderr, and it neither refuses a published receipt nor replaces the error of a
+    failed write or a refused link.
     """
-    sibling = receipt.with_name(".%s.%d.tmp" % (receipt.name, os.getpid()))
-    handle = sibling.open("xb")  # exclusive: a sibling this call did not create is never touched
+    sibling = receipt.with_name(".%s.tmp" % secrets.token_hex(8))
+    handle = sibling.open("xb")  # exclusive: an existing file of that name refuses the write
     try:
         try:
             handle.write(body)
@@ -144,7 +151,10 @@ def publish_receipt(receipt, body):
             handle.close()
         os.link(sibling, receipt)  # FileExistsError if a receipt is already there
     finally:
-        sibling.unlink(missing_ok=True)
+        try:
+            sibling.unlink(missing_ok=True)
+        except OSError as error:
+            print("SPECTRUM RELEASE: sibling not removed: %s (%s)" % (sibling, error), file=sys.stderr)
 
 
 def main(argv=None):

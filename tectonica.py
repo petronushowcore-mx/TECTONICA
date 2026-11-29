@@ -75,7 +75,7 @@ def checked_layers(root):
         if not (selected["Identity"][0] / "harness" / source).is_file():
             raise Refusal("SOURCE_MISSING: Identity/" + source)
     if not (selected["PoA"][0] / "harness/seam_audit.py").is_file():
-        raise Refusal("SOURCE_MISSING: PoA/seam_audit.py")
+        raise Refusal("SOURCE_MISSING: PoA/harness/seam_audit.py")
     if not (selected["Person"][0] / "person_harness.py").is_file():
         raise Refusal("SOURCE_MISSING: Person/person_harness.py")
     if not (selected["ProbeVI"][0] / "harness/probe_vi.py").is_file():

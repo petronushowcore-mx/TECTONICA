@@ -90,7 +90,8 @@ class CrownPathIntegrationTests(unittest.TestCase):
         # The published report must give the same two answers as the helper.
         report = compose(self.native, example())
         self.assertEqual(report["joint_witnesses"], {"boundary_BAA_prefix_BAA": positive,
-                                                     "boundary_BAA_prefix_BCC": negative})
+                                                     "boundary_BAA_prefix_BCC": negative},
+                         "C2_JOINT_WITNESS_REPORT")
 
 
 if __name__ == "__main__":

@@ -98,7 +98,7 @@ class WitnessRoutesTests(unittest.TestCase):
         cases = [({self.long: 1}, True), ({self.long: 0}, False)]
         record = ((self.long, 1),)
         self.assertEqual(possible_answers(cases, record), {True})
-        self.assertEqual(possible_answers(cases, iter(record)), {True})
+        self.assertEqual(possible_answers(cases, iter(record)), {True}, "W_ONE_SHOT_RECORD")
 
     def test_incompatible_record(self):
         record, _, _ = self.read((replace(self.a, value=2),))

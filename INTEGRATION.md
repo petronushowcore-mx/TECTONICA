@@ -312,13 +312,14 @@ marked source and endpoint. These are deletions in a finite model.
 The functional defect concerns P(e(S)); the PoA observation decision concerns
 P on original complete presentations. Point posterior entropy and its prior-
 weighted mean are distinct outputs. Both use exact posterior weights; the
-weighted logarithms are computed and summed at 80 significant decimal digits
-and rounded to binary64 once. Each difference `ln q − ln n` of a posterior
+weighted logarithms are computed and summed in decimal arithmetic that rounds
+every operation to 80 significant digits, and the result is converted to
+binary64 once. Each difference `ln q − ln n` of a posterior
 `n/q` is taken with at least as many extra digits as `q` has, plus ten, so a probability close to
 1 keeps its contribution. A computed entropy below `2^-1075`, about 2.5e-324 and
 half the smallest positive binary64 value, therefore prints as `0.0`, while the exact
-posterior still lists every completion. The value is rounded twice, to 80 digits and
-then to binary64, so an exact value within about one part in 10^79 of the midpoint
+posterior still lists every completion. Because the decimal value already carries
+the rounding of those operations, an exact value very close to the midpoint
 between two binary64 values, such as a prior-weighted mean just below `2^-1075`,
 can round to the other one. The exact posterior is printed with Python's
 integer-to-string conversion, which CPython limits to 4300 digits by default

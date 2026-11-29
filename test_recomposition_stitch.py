@@ -37,8 +37,9 @@ class RecompositionTests(unittest.TestCase):
         self.assertEqual(data["source_provenance"], self.base.provenance)
 
     def test_route_membership_matches_enumeration(self):
-        # is_route decides membership without enumerating; on every vertex word up to two
-        # steps past the horizon it must agree with membership in routes(graph).
+        # is_route decides membership without enumerating; on every vertex word of up to
+        # horizon + 2 vertices, one edge more than any route can have since every span is
+        # positive, it must agree with membership in routes(graph).
         from itertools import product
         from random import Random
         generator, vertices = Random(20261128), (0, 1, 2, 3, 4)

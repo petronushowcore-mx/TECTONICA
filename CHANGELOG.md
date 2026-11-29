@@ -13,7 +13,7 @@ and the witness routes to the composition of v00.09.02, and binds release runs
 to verified snapshots.
 
 - Delta E joins as the `layers/DeltaE` submodule, pinned to the published
-  NC25-Delta-E at `5cb6be22615e572c232ce608d9131d5d0d997c32`. The tenth
+  NC25-Delta-E at `fbf0e112c5d8bc3e5a0677b124b37e3d9a74e17c`. The tenth
   launcher child, `deltae_stitch.py`, runs the finite Delta E example.
 - The Crown 2 observer is the root-bound `layers/Crown2` tree. The eleventh
   launcher child, `crown2_stitch.py`, runs it over the PoA paths and the Delta E
@@ -24,17 +24,19 @@ to verified snapshots.
 - `layers/WitnessRoutes` adds a finite observer projection for callers that
   have verified route readings. Its report names the reading scope (lineage,
   epoch, scale and recipient) and the witness generation of each reading.
-- The PoA submodule moves to `acb93e1226570d71b5375066c6f0ded2181ba815`. Its
+- The PoA submodule moves to `8c79777b1133e683f2d7f4bde6084e6df86bbdd5`. Its
   seam audit requires the enumerated typed words to be distinct and complete
   at every length, lifts every history to exactly one occurrence per position
   `k`, carrying schema `k` from time `k` to `k + 1` and read field by field,
-  checks that the emission computed from the membership word equals the
-  uninterrupted verdict on every enumerated history, and that each recorded
-  seam carries its own membership bit in order. The audit keeps its 29 named
-  checks and its certificate byte for byte, and writes the certificate
-  atomically. Its bundle gate drops an inherited `PYTHONOPTIMIZE`, checks the
-  optimisation level of its runs and applies nine mutations and one negative
-  control.
+  checks that the acting view equals the snapshot trace on every enumerated
+  history, that the emission computed from the membership word equals the
+  uninterrupted verdict on every enumerated history, and that the recorded
+  seam identifiers and membership bits each equal the history's own, in order.
+  The audit keeps its 29 named checks and its certificate byte for byte, and
+  writes the certificate atomically through a temporary file with a short
+  random name. Its bundle gate reads the optimisation level inside each
+  entry-point run while an inherited `PYTHONOPTIMIZE` is set, and applies
+  twelve mutations and one negative control.
 - The Delta E adapter compares each Spectrum file that Delta E records with
   the working tree, except the root `tectonica.py`. A change to one of those
   files stops the
@@ -47,14 +49,14 @@ to verified snapshots.
   history record. The recomposition fold report compares the macro-edge trace
   with the chain directly, so it does not rest on a complete route existing:
   with no complete route, that comparison decides the report.
-  Severance entropy is computed from the exact posterior at 80 significant
-  decimal digits and rounded to binary64 once. Each difference `ln q − ln n`
+  Severance entropy is computed from the exact posterior in decimal arithmetic
+  that rounds every operation to 80 significant digits, and the result is
+  converted to binary64 once. Each difference `ln q − ln n`
   is taken with at least as many extra digits as `q` has, plus ten, so a completion whose
   posterior is close to 1 keeps its contribution. A computed entropy below
   `2^-1075`, half the smallest positive binary64 value, prints as `0.0`; an
-  exact value within about one part in 10^79 of the midpoint between two
-  binary64 values can round to the other one. The exact posterior still lists every
-  completion. The canonical
+  exact value very close to the midpoint between two binary64 values can round
+  to the other one. The exact posterior still lists every completion. The canonical
   common-control obstruction and the stationary common witness are checked on
   the fixture's own data, and the unsupported-fixture check also submits an
   undeclared fixture that only the declaration can refuse. The `full_profile`
@@ -73,8 +75,11 @@ to verified snapshots.
 - `release_run.py` requires a clean root, makes a temporary checkout from local
   Git sources, verifies it against the commit, runs the launcher there and
   writes a receipt with the checked file hashes, the thirteen layer bindings
-  and the hashes of the exact output. The receipt is written to a sibling file
-  and published with a hard link that never replaces an existing file.
+  and the hashes of the exact output. The receipt is written to a temporary
+  file with a short random name and published with a hard link that never
+  replaces an existing file; a temporary file that cannot be removed is named
+  and changes neither the result of a published receipt nor the error of a
+  failed one.
 - Git 2.45 or newer is required.
 - The README cover shows the new composition.
 - The composition connects thirteen published works through thirteen source
