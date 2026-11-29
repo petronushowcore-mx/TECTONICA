@@ -83,7 +83,11 @@ to verified snapshots.
   other exception or refusal on as an error; the recomposition mutation that
   removed the complete-mapping refusal, which was caught only by the
   injectivity refusal that followed, now completes the map with fresh
-  vertices, so the attachment is accepted and the check reports it. The Person adapter checks the
+  vertices, so the attachment is accepted and the check reports it. The
+  injectivity and fresh-interior mutations likewise repair the map instead of
+  refusing it, since removing either refusal alone only changes the reason the
+  map is refused, and the graph-contract check first tries, for each guard, an
+  input that only that guard refuses. The Person adapter checks the
   selected route on the route itself instead of enumerating every route of
   the graph.
 - The launcher tests check the exact ordered list of the eleven child

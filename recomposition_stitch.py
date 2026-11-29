@@ -350,6 +350,9 @@ def teeth(data):
           and ie_for(costly, (0, 1), data)["verdict"] == "NESTED-BOUNDARY")
 
     e = original.edges[0]
+    # Each guard's first input is one only that guard refuses: a negative cost or a zero span
+    # is refused by the trace accounting as well, and with its own guard gone that other
+    # refusal reaches no verdict here, while a float that agrees with the trace is accepted.
     invalid = (
         (original._replace(vertices=original.vertices + (0,)), "VERTEX_SET"),
         (original._replace(start=8), "ENDPOINTS"),
@@ -357,10 +360,10 @@ def teeth(data):
         (original._replace(horizon=0), "HORIZON"),
         (original._replace(edges=original.edges + (e,)), "UNIQUE_EDGES"),
         (original._replace(edges=(e._replace(target=8),)), "EDGE_ENDPOINT"),
-        (original._replace(edges=(e._replace(cost=-F(1)),)), "EXACT_NONNEGATIVE_COST"),
         (original._replace(edges=(e._replace(cost=1.0, trace=(Window(F(1), 1),)),)), "EXACT_NONNEGATIVE_COST"),
-        (original._replace(edges=(e._replace(span=0),)), "POSITIVE_SPAN"),
+        (original._replace(edges=(e._replace(cost=-F(1)),)), "EXACT_NONNEGATIVE_COST"),
         (original._replace(edges=(e._replace(span=1.0),)), "POSITIVE_SPAN"),
+        (original._replace(edges=(e._replace(span=0),)), "POSITIVE_SPAN"),
         (original._replace(edges=(e._replace(trace=(Window(F(1), 1),)),)), "TRACE_ACCOUNTING"),
     )
     check("graph_contract_refuses_invalid",

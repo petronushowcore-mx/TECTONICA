@@ -53,14 +53,23 @@ BREAKS = [
     ("attachment_mapping_rejects", "require(set(mapping) == set(part.vertices),",
      "mapping = {**{v: max(fragment.vertices) + 1 + i for i, v in enumerate(part.vertices)}, **mapping}; require(True,",
      "Complete a donor map silently with fresh vertices instead of refusing it, so attach accepts it."),
+    # Removing the refusal alone would only change its reason: a collision is refused again by the
+    # fresh-interior check or by the composite's vertex set. The repair below is the regression
+    # that changes the outcome: the map is accepted.
     ("attachment_mapping_rejects", "require(len(set(mapping.values())) == len(mapping),",
-     "require(True,", "Allow a non-injective donor map."),
+     "mapping = {v: (max(fragment.vertices) + 1 + i if v not in (part.entry.vertex, part.exit.vertex)"
+     " and list(mapping.values()).count(t) > 1 else t) for i, (v, t) in enumerate(mapping.items())}; require(True,",
+     "Repair a non-injective donor map with a fresh vertex instead of refusing it."),
     ("attachment_mapping_rejects",
      'require(mapping[part.entry.vertex] == boundary.outgoing.vertex\n'
      '            and mapping[part.exit.vertex] == boundary.incoming.vertex, "MAPPED_PORTS")',
      'require(True, "MAPPED_PORTS")', "Attach donor endpoints to undeclared ports."),
+    # As above: an interior on an exterior vertex is refused again by the composite's vertex set,
+    # so the regression that changes the outcome is the silent move to a fresh vertex.
     ("attachment_mapping_rejects", "require(all(mapping[v] not in fragment.vertices for v in internal),",
-     "require(True,", "Reuse an exterior vertex as donor interior."),
+     "mapping = {v: (max(fragment.vertices) + 1 + i if v in internal and t in fragment.vertices else t)"
+     " for i, (v, t) in enumerate(mapping.items())}; require(True,",
+     "Move a donor interior that lands on an exterior vertex to a fresh one instead of refusing it."),
     ("observation_preserved_loss_unknown",
      "graph.start, graph.goal, graph.horizon, graph.capacity)",
      "graph.start, graph.goal, graph.horizon, graph.capacity, graph.edges)",
