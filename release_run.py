@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 
 sys.dont_write_bytecode = True
 
-from deltae_stitch import BASE
+from deltae_stitch import BASE, spectrum_revisions
 from tectonica import ROOT, ROOT_BOUND_LAYERS, Refusal, checked_layers, git, git_bytes
 
 
@@ -64,10 +64,25 @@ def layer_pins(selected):
     return {name: revision for name, (_, revision) in selected.items()}
 
 
-def stage(root, snapshot, revision, layers):
+def recorded_spectrum_revisions(root, layers):
+    """The Spectrum commits the pinned Delta E source record names; each must be in HEAD's history."""
+    named = spectrum_revisions(json.loads((layers["DeltaE"][0] / "sources.json").read_bytes()))
+    for commit in named:
+        try:
+            base = git(root, "merge-base", commit, "HEAD")
+        except Refusal as error:
+            raise Refusal("RELEASE_SOURCE_REVISION: " + commit + " is not in this checkout") from error
+        if base != commit:
+            raise Refusal("RELEASE_SOURCE_REVISION: " + commit + " is not an ancestor of HEAD")
+    return named
+
+
+def stage(root, snapshot, revision, layers, historical=None):
+    """Clone HEAD shallowly, then fetch each historical commit whose blobs a layer reads."""
     clone_at(root, snapshot, revision)
-    git(snapshot, *LOCAL_PROTOCOL, "fetch", "--quiet", "--depth=1", "--no-tags",
-        root.as_uri(), BASE)
+    for commit in (BASE,) if historical is None else historical:
+        git(snapshot, *LOCAL_PROTOCOL, "fetch", "--quiet", "--depth=1", "--no-tags",
+            root.as_uri(), commit)
     git(snapshot, "remote", "remove", "origin")
     for name, (source, pin) in layers.items():
         if name not in ROOT_BOUND_LAYERS:
@@ -77,13 +92,18 @@ def stage(root, snapshot, revision, layers):
 def run_release(root, receipt):
     root = root.resolve()
     try:
-        receipt = receipt.resolve()
-    except RuntimeError as error:  # Python 3.10 and 3.11 raise this for a symlink loop.
+        # Only the parent is resolved: the final name must not exist in any form.
+        parent = receipt.parent.resolve(strict=True)
+    except (OSError, RuntimeError) as error:  # RuntimeError: a symlink loop on Python 3.10 and 3.11
         raise Refusal("RELEASE_RECEIPT_PATH: " + str(error)) from error
-    if receipt.is_relative_to(root) or not receipt.parent.is_dir() or receipt.exists():
+    receipt = parent / receipt.name
+    # lexists also sees a dangling or looping link, which exists() reports as absent.
+    if (receipt.is_relative_to(root) or not parent.is_dir() or receipt.name in ("", ".", "..")
+            or os.path.lexists(receipt)):
         raise Refusal("RELEASE_RECEIPT_PATH: use a new file outside the checkout")
     selected = checked_layers(root)
     require_clean_root(root)
+    historical = recorded_spectrum_revisions(root, selected)
     revision = git(root, "rev-parse", "HEAD")
     pins = layer_pins(selected)
     flags = ["-" + "O" * sys.flags.optimize] if sys.flags.optimize else []
@@ -93,7 +113,7 @@ def run_release(root, receipt):
 
     with TemporaryDirectory(prefix="spectrum-release-") as temporary:
         snapshot = Path(temporary).resolve() / "checkout"
-        stage(root, snapshot, revision, selected)
+        stage(root, snapshot, revision, selected, historical)
         require_clean_root(snapshot)
         if git(snapshot, "rev-parse", "HEAD") != revision or layer_pins(checked_layers(snapshot)) != pins:
             raise Refusal("RELEASE_SNAPSHOT_PINS")
@@ -132,15 +152,19 @@ def publish_receipt(receipt, body):
 
     The temporary file has a short random name, created exclusively in the receipt's
     directory, so neither a long receipt name nor a file left by an earlier process can
-    stop the write, and a file this call did not create is never touched: a name
-    collision, at odds of one in 2**64, refuses instead. The final path appears only
+    stop the write; a draw equal to the receipt's own name is drawn again. A file this
+    call did not create is never touched: a draw that names one refuses instead, at odds
+    of one in 2**64 for each file present under such a name. The final path appears only
     complete: os.link refuses an existing destination, and a process stopped before the
     link leaves at most the temporary file. The temporary file is removed after the link
     and after a failed write when that is possible; a removal that fails is named on
-    stderr, and it neither refuses a published receipt nor replaces the error of a
-    failed write or a refused link.
+    stderr while stderr can be written, and it neither refuses a published receipt nor
+    replaces the error of a failed write or a refused link.
     """
-    sibling = receipt.with_name(".%s.tmp" % secrets.token_hex(8))
+    while True:
+        sibling = receipt.with_name(".%s.tmp" % secrets.token_hex(8))
+        if sibling.name != receipt.name:
+            break
     handle = sibling.open("xb")  # exclusive: an existing file of that name refuses the write
     try:
         try:
@@ -154,7 +178,10 @@ def publish_receipt(receipt, body):
         try:
             sibling.unlink(missing_ok=True)
         except OSError as error:
-            print("SPECTRUM RELEASE: sibling not removed: %s (%s)" % (sibling, error), file=sys.stderr)
+            try:
+                print("SPECTRUM RELEASE: sibling not removed: %s (%s)" % (sibling, error), file=sys.stderr)
+            except (OSError, ValueError):
+                pass  # the warning is advisory; the publication result stands
 
 
 def main(argv=None):

@@ -1,4 +1,8 @@
-"""Mutate adapter buffers, leaving all pinned sources unchanged."""
+"""Mutate adapter buffers, leaving all pinned sources unchanged.
+
+A mutation counts as detected only when its first red check completed with a false
+verdict; a check that raised reached no verdict and refuses as FIRST_RED_APPARATUS.
+"""
 from contextlib import redirect_stderr, redirect_stdout
 import io
 from pathlib import Path
@@ -61,8 +65,12 @@ def run(data=None):
         with patch.object(app, "person_adapter", evaluate(source.replace(old, new))):
             result = app.rows(data)
         require([r["name"] for r in result] == order, "MUTATION_VERDICT_ORDER")
-        reds = [r["name"] for r in result if not r["ok"]]
-        require(bool(reds) and reds[0] == expected, "FIRST_RED_%d: %r" % (number, reds))
+        reds = [r for r in result if not r["ok"]]
+        require(bool(reds) and reds[0]["name"] == expected,
+                "FIRST_RED_%d: %r" % (number, [r["name"] for r in reds]))
+        # A check that raised reached no verdict: it is reported, never credited.
+        require(reds[0]["detail"] == "predicate was not true",
+                "FIRST_RED_APPARATUS_%d: %s" % (number, reds[0]["detail"]))
         reached.add(expected)
         print("BREAK %02d first_red=%s" % (number, expected))
     require(reached == set(order), "UNCOVERED_NAMED_CHECK")

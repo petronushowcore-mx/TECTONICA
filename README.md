@@ -397,13 +397,16 @@ hashes identify the consumed bytes, including their line endings. The loader
 reuses only its own recorded modules and refuses foreign cached modules.
 
 The Delta E adapter compares each Spectrum file that `layers/DeltaE/sources.json`
-records with the file in the working tree; only the root `tectonica.py` is
-compared with the historical base commit. A byte change to one of those files,
+records with the blob at the commit its row names and with the file in the
+working tree; the two copies of the root `tectonica.py` keep the historical
+base commit and are compared with its blob only. A byte change to one of those files,
 comments and verification tools included, stops `deltae_stitch.py` and
 `crown2_stitch.py` until the match is restored: with `host/retained source
 mismatch`, or, for an uncommitted change under the root-bound `layers/ProbeVI`,
-earlier with `DEPENDENCY_DIRTY: ProbeVI`. Keeping such a change requires an
-updated retained copy in Delta E and an updated Delta E pin in Spectrum.
+earlier with `DEPENDENCY_DIRTY: ProbeVI`. Keeping such a change takes three
+steps: a Spectrum commit holds the new bytes, Delta E records them under that
+commit, and a later Spectrum commit pins that Delta E revision. `release_run.py`
+refuses a recorded commit that is not in the history of the release commit.
 
 The root package, Python, Git and their runtime environment must be trusted.
 Git commands ignore inherited `GIT_*` overrides and replacement objects. This
@@ -533,7 +536,7 @@ Individual Viability Does Not Compose: [10.17605/OSF.IO/WFBX6](https://doi.org/1
 [MIT licence](layers/ProbeVI/LICENSE), and is pinned by the root commit.
 The Double Fibre of Verification: [10.17605/OSF.IO/Z9E5N](https://doi.org/10.17605/OSF.IO/Z9E5N).
 NCNC formal/bridge pair: [10.17605/OSF.IO/NC9WH](https://doi.org/10.17605/OSF.IO/NC9WH).
-Delta E: [NC25-Delta-E](https://github.com/petronushowcore-mx/NC25-Delta-E), pinned at `fbf0e11`.
+Delta E: [NC25-Delta-E](https://github.com/petronushowcore-mx/NC25-Delta-E), pinned at `cf09b9d`.
 Mirrors of Whole Trajectories: [repository](https://github.com/petronushowcore-mx/Crown-2-Mirrors_of_whole_trajectories), pinned at `5513da4`.
 The Thousand-Year Warrior III, or The Gathering Point: [10.17605/OSF.IO/UJNKM](https://doi.org/10.17605/OSF.IO/UJNKM).
 The Body They Are Building — Part IV: [10.17605/OSF.IO/NWRKC](https://doi.org/10.17605/OSF.IO/NWRKC).

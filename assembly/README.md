@@ -29,22 +29,25 @@ python -B release_run.py --receipt ../spectrum-release.json
 ```
 
 The command makes a temporary checkout from local Git sources, verifies its
-root files against the commit, checks all layer pins, and runs the ordinary
-launcher in that checkout. It checks the snapshot again before writing the new
+root files against the commit, checks all layer pins, fetches each Spectrum
+commit that the Delta E source record names, which must be in the history of
+the release commit, and runs the ordinary launcher in that checkout. It checks the snapshot again before writing the new
 receipt. The receipt records the checked Spectrum file hashes, the thirteen
 layer bindings, interpreter version, launcher arguments, exit status and SHA-256
 of the exact stdout and stderr bytes. Specify a new receipt path outside the
-checkout. An exit code of zero in the receipt records a successful launch.
+checkout: a path that exists in any form, a dangling or looping link
+included, is refused before any source check. An exit code of zero in the receipt records a successful launch.
 The launcher output includes absolute paths under the temporary checkout, so
 the stream hashes identify the bytes of that one launch and differ between two
 honest launches; compare repeated launches by their source hashes, layer
 bindings and exit status. The receipt is written to a new file with a short
-random name beside it and published with a hard link, which never replaces an
+random name beside it, drawn again when it would equal the receipt's own
+name, and published with a hard link, which never replaces an
 existing file, so the receipt path holds either nothing or a complete receipt.
 The temporary file is removed after the link and after a write that fails
-inside the process, when it can be; a removal that fails is named on stderr,
-and a published receipt stays published while a failed write keeps its own
-error. A process stopped during the write can leave the temporary file, never
+inside the process, when it can be; a removal that fails is named on stderr
+while stderr can be written, and a published receipt stays published while a
+failed write or a refused link keeps its own error. A process stopped during the write can leave the temporary file, never
 a partial receipt, and a later run takes a different name. The receipt
 directory must support hard links.
 

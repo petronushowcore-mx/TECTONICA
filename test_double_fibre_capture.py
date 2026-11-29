@@ -26,7 +26,7 @@ class CapturedCriteriaTests(unittest.TestCase):
         self.assertEqual((row["uninterrupted"], row["composite"]), (0, 1),
                          "SELECTOR_TARGET_CAPTURE: BCC")
 
-    def test_columns_follow_the_pre_capture_fields(self):
+    def test_columns_follow_the_poa_history_records(self):
         for word in production.poa.CATALOGUE:
             native = production.poa.history_record(self.data, word)
             with self.subTest(word=word):

@@ -99,7 +99,10 @@ def verify(probe, poa, rows):
     try:
         target({"proof": {"status": "NOT_ESTABLISHED"}})
     except tectonica.Refusal as error:
-        rejected = str(error) == "COMMON_CONTROL_TARGET_UNESTABLISHED"
+        # Only this refusal is the verdict; a refusal for another reason reaches none.
+        if str(error) != "COMMON_CONTROL_TARGET_UNESTABLISHED":
+            raise
+        rejected = True
     else:
         rejected = False
     check(rejected, "C_BOOLEAN_DOMAIN")

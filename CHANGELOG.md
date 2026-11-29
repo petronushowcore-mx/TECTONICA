@@ -13,7 +13,7 @@ and the witness routes to the composition of v00.09.02, and binds release runs
 to verified snapshots.
 
 - Delta E joins as the `layers/DeltaE` submodule, pinned to the published
-  NC25-Delta-E at `fbf0e112c5d8bc3e5a0677b124b37e3d9a74e17c`. The tenth
+  NC25-Delta-E at `cf09b9db20693e5d53ead893c2c29f1634ebadf8`. The tenth
   launcher child, `deltae_stitch.py`, runs the finite Delta E example.
 - The Crown 2 observer is the root-bound `layers/Crown2` tree. The eleventh
   launcher child, `crown2_stitch.py`, runs it over the PoA paths and the Delta E
@@ -24,24 +24,31 @@ to verified snapshots.
 - `layers/WitnessRoutes` adds a finite observer projection for callers that
   have verified route readings. Its report names the reading scope (lineage,
   epoch, scale and recipient) and the witness generation of each reading.
-- The PoA submodule moves to `8c79777b1133e683f2d7f4bde6084e6df86bbdd5`. Its
+- The PoA submodule moves to `2647846060cbdaf4d8205af9bdc7c4cc4349638a`. Its
   seam audit requires the enumerated typed words to be distinct and complete
   at every length, lifts every history to exactly one occurrence per position
   `k`, carrying schema `k` from time `k` to `k + 1` and read field by field,
-  checks that the acting view equals the snapshot trace on every enumerated
-  history, that the emission computed from the membership word equals the
+  checks that the acting view and the recorded snapshot each equal the
+  history's first source followed by every seam's destination on every
+  enumerated history, that the emission computed from the membership word equals the
   uninterrupted verdict on every enumerated history, and that the recorded
   seam identifiers and membership bits each equal the history's own, in order.
   The audit keeps its 29 named checks and its certificate byte for byte, and
   writes the certificate atomically through a temporary file with a short
-  random name. Its bundle gate reads the optimisation level inside each
+  random name, drawn again when it equals the destination's name; a warning
+  about a temporary file that cannot be written leaves the write error as
+  the reported one. Its bundle gate reads the optimisation level inside each
   entry-point run while an inherited `PYTHONOPTIMIZE` is set, and applies
-  twelve mutations and one negative control.
+  thirteen mutations and one negative control.
 - The Delta E adapter compares each Spectrum file that Delta E records with
-  the working tree, except the root `tectonica.py`. A change to one of those
-  files stops the
-  Delta E and Crown 2 children until Delta E records the new bytes and Spectrum
-  pins that Delta E revision; the README states this.
+  the blob at the commit its row names and with the working tree; the two
+  copies of the root `tectonica.py` keep the historical base commit and are
+  compared with its blob only. A change to one of those files stops the
+  Delta E and Crown 2 children until a Spectrum commit holds the new bytes,
+  Delta E records them under that commit and a later Spectrum commit pins
+  that Delta E revision; the README states this. The Double Fibre judge and
+  battery took that path in this release: Delta E records them under
+  `e44d769a7183cc55c54c5f2198a0390f00f27851`.
 - Several checks of the existing connections now compare against independent
   facts or the subject's own data. A new host test module,
   `test_double_fibre_capture.py`, checks the captured BCC criterion pair
@@ -49,11 +56,12 @@ to verified snapshots.
   history record. The recomposition fold report compares the macro-edge trace
   with the chain directly, so it does not rest on a complete route existing:
   with no complete route, that comparison decides the report.
-  Severance entropy is computed from the exact posterior in decimal arithmetic
-  that rounds every operation to 80 significant digits, and the result is
-  converted to binary64 once. Each difference `ln q − ln n`
-  is taken with at least as many extra digits as `q` has, plus ten, so a completion whose
-  posterior is close to 1 keeps its contribution. A computed entropy below
+  Severance entropy is computed from the exact posterior in decimal
+  arithmetic: the weighting and the sum round every operation to 80
+  significant digits, each difference `ln q − ln n` is taken with at least as
+  many extra digits as `q` has, plus ten, so a completion whose posterior is
+  close to 1 keeps its contribution, and the result is converted to binary64
+  once. A computed entropy below
   `2^-1075`, half the smallest positive binary64 value, prints as `0.0`; an
   exact value very close to the midpoint between two binary64 values can round
   to the other one. The exact posterior still lists every completion. The canonical
@@ -63,8 +71,14 @@ to verified snapshots.
   check compares the projection with the documented fields. The Common Control
   breaker reports its 26 runs as 20 mutation detections, 4 control runs and 2
   baselines. The two mutation runners accept the deletion control only on the
-  adapter's own `TEETH_COUNT` refusal. The Person adapter checks the selected
-  route on the route itself instead of enumerating every route of the graph.
+  adapter's own `TEETH_COUNT` refusal. The Person and Double Fibre mutation
+  judges credit a change only when its first red check completed with a false
+  verdict; a check that raised is reported and not credited. The Double Fibre
+  pin check takes only the missing-pin refusal as its verdict, and the
+  recomposition refusal helper and the common-control target check pass any
+  other exception or refusal on as an error. The Person adapter checks the
+  selected route on the route itself instead of enumerating every route of
+  the graph.
 - The launcher tests check the exact ordered list of the eleven child
   commands. The release receipt tests read back the stream hashes of a written
   receipt and stage a release whose historical commit differs from the release
@@ -76,10 +90,14 @@ to verified snapshots.
   Git sources, verifies it against the commit, runs the launcher there and
   writes a receipt with the checked file hashes, the thirteen layer bindings
   and the hashes of the exact output. The receipt is written to a temporary
-  file with a short random name and published with a hard link that never
-  replaces an existing file; a temporary file that cannot be removed is named
-  and changes neither the result of a published receipt nor the error of a
-  failed one.
+  file with a short random name, drawn again when it equals the receipt's
+  own name, and published with a hard link that never replaces an existing
+  file; a temporary file that cannot be removed is named while stderr can be
+  written, and changes neither the result of a published receipt nor the
+  error of a failed one. The receipt path must not exist in any form, a
+  dangling or looping link included, before any source check. Every Spectrum
+  commit that the Delta E source record names must be in the history of the
+  release commit, and the temporary checkout fetches each of them.
 - Git 2.45 or newer is required.
 - The README cover shows the new composition.
 - The composition connects thirteen published works through thirteen source

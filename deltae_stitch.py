@@ -4,6 +4,7 @@ import hashlib
 from importlib.util import module_from_spec, spec_from_file_location
 import json
 from pathlib import Path, PurePosixPath
+import re
 import sys
 
 # The host refuses a dirty layer tree, ignored files included; a run without -B must not write __pycache__ into it.
@@ -11,6 +12,24 @@ sys.dont_write_bytecode = True
 
 ROOT = Path(__file__).resolve().parent
 BASE = '8fdd50badcae0bf810ef9967a64a18a7127f8d83'
+FULL_COMMIT = re.compile(r'[0-9a-f]{40}|[0-9a-f]{64}')
+
+
+def spectrum_revisions(manifest):
+    """The Spectrum commits that the Delta E source record names, sorted."""
+    return sorted({row['revision'] for row in manifest if row['work']=='Spectrum'})
+
+
+def blob_reader(host, root):
+    """Read path at revision from root's Git objects; None when Git has no such object there."""
+    def read(revision, path):
+        try:
+            return host.git_bytes(root, 'cat-file', 'blob', revision+':'+path)
+        except host.Refusal as error:
+            if not str(error).startswith('GIT_FAILED'):
+                raise
+            return None
+    return read
 
 
 def relative(text):
@@ -34,11 +53,20 @@ def verify_sources(root, selected, manifest, historical_blob):
         if hashlib.sha256(preserved).hexdigest()!=row['sha256']:
             raise ValueError('recorded source differs: '+str(file))
         if work=='Spectrum':
-            if row['revision']!=BASE:
+            revision=row['revision']
+            if type(revision) is not str or not FULL_COMMIT.fullmatch(revision):
+                raise ValueError('source revision is not a full commit id: '+str(file))
+            # Two fixture loaders import the original eight-layer launcher by name; its
+            # copies keep the historical base commit, whose bytes differ from the current launcher.
+            if str(path)=='tectonica.py' and revision!=BASE:
                 raise ValueError('unknown base for source '+str(file))
-            # Two fixture loaders import the original eight-layer module by name.
-            # Its historical bytes are distinct from the current launcher.
-            host=historical_blob(BASE,'tectonica.py') if str(path)=='tectonica.py' else (root/path).read_bytes()
+            # The row names its origin: the named commit must hold exactly the retained bytes.
+            recorded=historical_blob(revision,str(path))
+            if recorded is None:
+                raise ValueError('recorded revision is not available: '+revision+' for '+str(file))
+            if recorded!=preserved:
+                raise ValueError('recorded revision does not hold the retained bytes: '+str(file))
+            host=preserved if str(path)=='tectonica.py' else (root/path).read_bytes()
             checked.add('ProbeVI' if str(path).startswith('layers/ProbeVI/') else 'Spectrum')
         else:
             directory,revision=selected[work]
@@ -62,7 +90,7 @@ def main(argv=None):
         selected=host.checked_layers(ROOT)
         layer=selected['DeltaE'][0]
         manifest=json.loads((layer/'sources.json').read_bytes())
-        verify_sources(ROOT,selected,manifest,lambda rev,path:host.git_bytes(ROOT,'show',rev+':'+path))
+        verify_sources(ROOT,selected,manifest,blob_reader(host,ROOT))
         sys.path.insert(0,str(layer/'self_observation'))
         import spectrum_observation
         result=spectrum_observation.run()

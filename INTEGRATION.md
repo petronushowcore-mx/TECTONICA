@@ -312,11 +312,11 @@ marked source and endpoint. These are deletions in a finite model.
 The functional defect concerns P(e(S)); the PoA observation decision concerns
 P on original complete presentations. Point posterior entropy and its prior-
 weighted mean are distinct outputs. Both use exact posterior weights; the
-weighted logarithms are computed and summed in decimal arithmetic that rounds
-every operation to 80 significant digits, and the result is converted to
-binary64 once. Each difference `ln q − ln n` of a posterior
-`n/q` is taken with at least as many extra digits as `q` has, plus ten, so a probability close to
-1 keeps its contribution. A computed entropy below `2^-1075`, about 2.5e-324 and
+weighted logarithms are computed and summed in decimal arithmetic: the
+weighting and the sum round every operation to 80 significant digits, each
+difference `ln q − ln n` of a posterior `n/q` is taken with at least as many
+extra digits as `q` has, plus ten, so a probability close to 1 keeps its
+contribution, and the result is converted to binary64 once. A computed entropy below `2^-1075`, about 2.5e-324 and
 half the smallest positive binary64 value, therefore prints as `0.0`, while the exact
 posterior still lists every completion. Because the decimal value already carries
 the rounding of those operations, an exact value very close to the midpoint
@@ -504,7 +504,7 @@ returns 1. A standalone `python -B severance_stitch.py` prints the
 finite profiles.
 The first failed child stops the launch and its nonzero status is returned.
 `--check-only` checks dependency pins, cleanliness and required entry files;
-it does not run certificate replay or the mathematical checks. The tenth child verifies all 32 retained source files against the selected inputs before evaluating Delta E. Each standalone
+it does not run certificate replay or the mathematical checks. The tenth child verifies all 32 retained source files against the selected inputs, and each Spectrum copy against the blob at the commit its row names, before evaluating Delta E. Each standalone
 adapter also checks all pins before importing layer code.
 
 The Identity adapter reports the loaded source and certificate hashes, cycle and
@@ -513,7 +513,7 @@ period constancy, global-class diagnostic and IE result. The PoA adapter adds it
 source hash, the 27 histories' per-switch and composite preservation readouts,
 and the three fibre audits. The root loader compares every consumed dependency
 source and certificate buffer with its blob at the captured commit, then
-executes or parses that same buffer. The Delta E adapter separately requires its retained source files to match the selected bytes exactly. The root loader accepts exact bytes or whole LF-to-CRLF
+executes or parses that same buffer. The Delta E adapter separately requires its retained source files to match the selected bytes exactly, and the commit each Spectrum row names to hold those bytes. The root loader accepts exact bytes or whole LF-to-CRLF
 conversion of LF text. A later content change is refused on the next read; it
 cannot change a buffer already read and checked. Hashes identify the consumed
 bytes and are not scientific certification. Only modules recorded by this
@@ -564,7 +564,8 @@ A negative Person survival verdict is a valid
 scientific result, not an execution error. `test_person_stitch.py` checks the
 real pinned source buffer, exactly one verified read, changed bytes, a foreign
 module cache entry and refusal status. `break_person_stitch.py` makes twelve
-in-memory adapter changes, requires each expected marker to fail first and
+in-memory adapter changes, requires each expected marker to fail first with a
+completed false verdict, refuses a check that raised as an apparatus error, and
 covers all eight connection checks; run it with `python -B` and separately with
 `python -B -O`. The mutations preserve the pinned source files.
 
@@ -621,8 +622,11 @@ captured pair with a separate PoA history record taken after capture; that
 second comparison detects a column exchange inside capture, but it uses the same
 PoA producer and is not an independent table.
 `break_double_fibre_stitch.py` runs eleven in-memory changes and controls,
-requiring the expected first failure and all eight checks to remain present.
+requiring the expected first failure, as a completed false verdict, and all
+eight checks to remain present; a check that raised is reported and not
+credited. The pin check takes only the missing-pin refusal as its verdict.
 The local-variable rename must preserve the checks; a model-preparation change
-must reach DECLARED_DOMAIN. Both commands support normal Python and `-O`, print
+must reach DECLARED_DOMAIN, where a raised check also counts, because the
+control shows only that the changed site runs. Both commands support normal Python and `-O`, print
 their results and write no files. They require all installed source bindings;
 a private snapshot exercise does not replace that installation requirement.

@@ -262,12 +262,15 @@ def cases(data):
 
 
 def rejected(function, marker):
+    """Whether function raises this adapter's refusal with marker.
+
+    Any other exception propagates: it is no verdict, so the teeth stop instead of
+    reporting a red check that a mutation runner could credit.
+    """
     try:
         function()
     except Refusal as exc:
         return str(exc) == marker
-    except Exception:
-        return False
     return False
 
 

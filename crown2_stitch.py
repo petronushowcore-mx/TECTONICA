@@ -17,8 +17,7 @@ def observe(root, permit_takeover=True):
 
     selected = tectonica.checked_layers(root)
     source_rows = json.loads((selected["DeltaE"][0] / "sources.json").read_bytes())
-    deltae_stitch.verify_sources(root, selected, source_rows,
-                                 lambda rev, path: tectonica.git_bytes(root, "show", rev + ":" + path))
+    deltae_stitch.verify_sources(root, selected, source_rows, deltae_stitch.blob_reader(tectonica, root))
 
     from layers.Crown2.adapter import capture
     from layers.Crown2.composition import compose

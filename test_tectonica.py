@@ -406,11 +406,15 @@ class ReleaseReceiptTests(unittest.TestCase):
                              sorted([stale.name, receipt.name]), "T_RECEIPT_STALE_NAME_KEPT")
 
     def test_receipt_name_at_the_file_name_limit_is_published(self):
-        if not hasattr(os, "pathconf"):
-            self.skipTest("the platform reports no file-name limit")
         with tempfile.TemporaryDirectory(prefix="tectonica-receipt-test-") as directory:
             parent = Path(directory).resolve()
-            limit = os.pathconf(parent, "PC_NAME_MAX")
+            try:
+                limit = os.pathconf(parent, "PC_NAME_MAX")
+            except (AttributeError, OSError, ValueError):
+                limit = None
+            # pathconf may also answer -1 for an indeterminate limit, which names no length.
+            if not isinstance(limit, int) or limit <= len(".json") + 16:
+                self.skipTest("the platform reports no usable file-name limit here")
             receipt = parent / ("r" * (limit - len(".json")) + ".json")
             receipt.write_bytes(b"")  # a name of the full length is valid in this directory
             receipt.unlink()
@@ -419,7 +423,8 @@ class ReleaseReceiptTests(unittest.TestCase):
             except OSError as error:
                 self.fail("T_RECEIPT_LONG_NAME_PUBLISHED: %d bytes: %s" % (limit, error))
             self.assertEqual(receipt.read_bytes(), b"complete\n", "T_RECEIPT_LONG_NAME_PUBLISHED")
-            self.assertEqual([p.name for p in parent.iterdir()], [receipt.name], "T_RECEIPT_LONG_NAME_PUBLISHED")
+            self.assertEqual([p.name for p in parent.iterdir()], [receipt.name],
+                             "T_RECEIPT_LONG_NAME_NO_STAGING_LEFT")
 
     def test_receipt_path_loop_is_a_named_refusal(self):
         with tempfile.TemporaryDirectory(prefix="tectonica-receipt-test-") as directory:
@@ -428,8 +433,8 @@ class ReleaseReceiptTests(unittest.TestCase):
             resolve = Path.resolve
 
             def looping(path, *args, **kwargs):
-                # Python 3.10 and 3.11 raise RuntimeError for a symlink loop.
-                if path == receipt:
+                # Python 3.10 and 3.11 raise RuntimeError for a symlink loop; the parent is resolved.
+                if path == receipt.parent:
                     raise RuntimeError("Symlink loop from " + repr(str(path)))
                 return resolve(path, *args, **kwargs)
 
@@ -446,6 +451,102 @@ class ReleaseReceiptTests(unittest.TestCase):
             self.assertTrue(stderr.getvalue().startswith(b"SPECTRUM RELEASE: REFUSED RELEASE_RECEIPT_PATH:"),
                             "T_RECEIPT_LOOP_REFUSED")
 
+    def test_receipt_link_at_the_final_name_is_refused_before_checking_sources(self):
+        # exists() reports a looping or a dangling link as absent; the final name must be free of both.
+        with tempfile.TemporaryDirectory(prefix="tectonica-receipt-test-") as directory:
+            parent = Path(directory).resolve()
+            loop, dangling, target = parent / "loop.json", parent / "dangling.json", parent / "absent.json"
+            try:
+                os.symlink(loop.name, loop)
+                os.symlink(target, dangling)
+            except (OSError, NotImplementedError) as error:
+                self.skipTest("symbolic links are unavailable here: %s" % error)
+            for receipt in (loop, dangling):
+                with patch.object(release_run, "checked_layers") as checks:
+                    with self.assertRaisesRegex(app.Refusal, "^RELEASE_RECEIPT_PATH:",
+                                                msg="T_RECEIPT_LINK_REFUSED: " + receipt.name):
+                        release_run.run_release(parent / "checkout", receipt)
+                    checks.assert_not_called()
+            self.assertFalse(os.path.lexists(target), "T_RECEIPT_LINK_TARGET_UNTOUCHED")
+
+    def test_new_receipt_name_under_a_real_parent_passes_the_preflight(self):
+        with tempfile.TemporaryDirectory(prefix="tectonica-receipt-test-") as directory:
+            parent = Path(directory).resolve()
+            with patch.object(release_run, "checked_layers", side_effect=app.Refusal("FIXTURE_REACHED_LAYERS")):
+                with self.assertRaisesRegex(app.Refusal, "^FIXTURE_REACHED_LAYERS$", msg="T_RECEIPT_NEW_NAME_PASSES"):
+                    release_run.run_release(parent / "checkout", parent / "release.json")
+
+    def test_receipt_is_never_staged_at_its_own_name(self):
+        # A receipt named like a staging file: the first draw is its own name and is drawn again,
+        # so a process stopped inside the write leaves the receipt path absent.
+        script = "\n".join((
+            "import os, sys",
+            "from pathlib import Path",
+            "from unittest.mock import patch",
+            "import release_run",
+            "receipt = Path(sys.argv[1])",
+            "draws = iter(('0123456789abcdef', 'fedcba9876543210'))",
+            "open_path = Path.open",
+            "class Killed:",
+            "    def __init__(self, handle):",
+            "        self.handle = handle",
+            "    def write(self, data):",
+            "        self.handle.write(data[:7])",
+            "        self.handle.flush()",
+            "        os._exit(91)",
+            "def opener(path, mode='r', *args, **kwargs):",
+            "    handle = open_path(path, mode, *args, **kwargs)",
+            "    return Killed(handle) if mode == 'xb' else handle",
+            "with patch.object(release_run.secrets, 'token_hex', lambda nbytes: next(draws)), \\",
+            "        patch.object(Path, 'open', opener):",
+            "    release_run.publish_receipt(receipt, b'complete receipt\\n')",
+            "os._exit(0)",
+        ))
+        with tempfile.TemporaryDirectory(prefix="tectonica-receipt-test-") as directory:
+            parent = Path(directory).resolve()
+            receipt = parent / ".0123456789abcdef.tmp"
+            killed = subprocess.run([sys.executable, "-B", "-c", script, str(receipt)],
+                                    cwd=Path(release_run.__file__).resolve().parent,
+                                    stdin=subprocess.DEVNULL, capture_output=True, timeout=120)
+            self.assertEqual(killed.returncode, 91, killed.stderr.decode("utf-8", "replace"))
+            self.assertFalse(receipt.exists(), "T_RECEIPT_NAME_NEVER_STAGED")
+            left = list(parent.iterdir())
+            self.assertEqual(len(left), 1, "T_RECEIPT_NAME_NEVER_STAGED")
+            left[0].unlink()
+            draws = iter(("0123456789abcdef", "fedcba9876543210"))
+            with patch.object(release_run.secrets, "token_hex", lambda nbytes: next(draws)):
+                release_run.publish_receipt(receipt, b"complete receipt\n")
+            self.assertEqual(receipt.read_bytes(), b"complete receipt\n", "T_RECEIPT_NAME_PUBLISHED")
+            self.assertEqual([p.name for p in parent.iterdir()], [receipt.name], "T_RECEIPT_NAME_PUBLISHED")
+
+    def test_failing_stderr_does_not_replace_the_receipt_result(self):
+        class Closed(io.TextIOBase):
+            def write(self, text):
+                raise BrokenPipeError(32, "fixture closed pipe")
+
+        with tempfile.TemporaryDirectory(prefix="tectonica-receipt-test-") as directory:
+            parent = Path(directory).resolve()
+            receipt = parent / "release.json"
+            unlink = Path.unlink
+
+            def held(path, *args, **kwargs):
+                if path.parent == parent and path.suffix == ".tmp":
+                    raise PermissionError("fixture sibling held open")
+                return unlink(path, *args, **kwargs)
+
+            raised = None
+            with patch.object(Path, "unlink", held), redirect_stderr(Closed()):
+                try:
+                    release_run.publish_receipt(receipt, b"first\n")
+                except OSError as error:
+                    self.fail("T_RECEIPT_WARNING_FAILS_PUBLISHED: %r" % (error,))
+                try:
+                    release_run.publish_receipt(receipt, b"second\n")
+                except OSError as error:
+                    raised = error
+            self.assertEqual(receipt.read_bytes(), b"first\n", "T_RECEIPT_WARNING_FAILS_PUBLISHED")
+            self.assertIs(type(raised), FileExistsError, "T_RECEIPT_WARNING_FAILS_LINK_ERROR: %r" % (raised,))
+
     def test_existing_receipt_is_refused_before_checking_sources(self):
         with tempfile.TemporaryDirectory(prefix="tectonica-receipt-test-") as directory:
             parent = Path(directory).resolve()
@@ -458,6 +559,114 @@ class ReleaseReceiptTests(unittest.TestCase):
                     release_run.run_release(root, receipt)
                 checks.assert_not_called()
             self.assertEqual(receipt.read_bytes(), original)
+
+
+class DeltaESourceTests(unittest.TestCase):
+    """A Spectrum row of the Delta E source record names a commit that holds its bytes."""
+
+    FILE, PATH = "double_fibre/integration/break_double_fibre_stitch.py", "break_double_fibre_stitch.py"
+    LATER = "c" * 40
+
+    def verify(self, revision, retained, blob, path=None, live=None):
+        import deltae_stitch
+        path = path or self.PATH
+        file = "identity/integration/tectonica.py" if path == "tectonica.py" else self.FILE
+        with tempfile.TemporaryDirectory(prefix="tectonica-deltae-test-") as directory:
+            root = Path(directory)
+            layer = root / "layers/DeltaE/self_observation/test_sources"
+            (layer / file).parent.mkdir(parents=True)
+            (layer / file).write_bytes(retained)
+            (root / path).write_bytes(retained if live is None else live)
+            row = {"file": file, "path": path, "revision": revision,
+                   "sha256": sha256(retained).hexdigest(), "work": "Spectrum"}
+            deltae_stitch.verify_sources(root, {}, [row], lambda rev, name: blob if rev == revision else None)
+
+    def test_row_naming_a_commit_that_holds_its_bytes_is_accepted(self):
+        # The row passes; the single-row record then fails only its coverage.
+        with self.assertRaisesRegex(ValueError, "^incomplete native source coverage$", msg="T_DELTAE_ROW_ACCEPTED"):
+            self.verify(self.LATER, b"new judge\n", b"new judge\n")
+
+    def test_new_bytes_under_an_old_label_are_refused(self):
+        # The refresh path with the label left at the old commit: the working tree agrees,
+        # the named commit does not.
+        with self.assertRaisesRegex(ValueError, "^recorded revision does not hold the retained bytes:",
+                                    msg="T_DELTAE_LABEL_HOLDS_BYTES"):
+            import deltae_stitch
+            self.verify(deltae_stitch.BASE, b"new judge\n", b"old judge\n")
+
+    def test_a_label_missing_from_the_checkout_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "^recorded revision is not available:", msg="T_DELTAE_LABEL_AVAILABLE"):
+            self.verify(self.LATER, b"new judge\n", None)
+
+    def test_a_label_that_is_not_a_full_commit_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "^source revision is not a full commit id:",
+                                    msg="T_DELTAE_LABEL_FULL_COMMIT"):
+            self.verify("HEAD", b"new judge\n", b"new judge\n")
+
+    def test_the_launcher_copies_keep_the_historical_base(self):
+        import deltae_stitch
+        with self.assertRaisesRegex(ValueError, "^unknown base for source", msg="T_DELTAE_LAUNCHER_BASE"):
+            self.verify(self.LATER, b"eight layers\n", b"eight layers\n", path="tectonica.py")
+        # At the base, the launcher copy is compared with its historical blob, not the current launcher.
+        with self.assertRaisesRegex(ValueError, "^incomplete native source coverage$",
+                                    msg="T_DELTAE_LAUNCHER_HISTORICAL"):
+            self.verify(deltae_stitch.BASE, b"eight layers\n", b"eight layers\n", path="tectonica.py",
+                        live=b"current launcher\n")
+
+    def history(self, parent):
+        """A repository with commits first, second (HEAD of main) and side (a branch off first)."""
+        root = parent / "source"
+        root.mkdir()
+        app.git(root, "init", "--quiet", "--template=")
+        commit = ("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                  "-c", "commit.gpgsign=false", "-c", "core.hooksPath=" + str(root / ".git" / "hooks"),
+                  "commit", "--quiet", "-m")
+        names = {}
+        for label in ("first", "side", "second"):
+            if label == "side":
+                app.git(root, "checkout", "--quiet", "-b", "side")
+            elif label == "second":
+                app.git(root, "checkout", "--quiet", "-")
+            (root / (label + ".txt")).write_bytes(label.encode("ascii") + b" blob\n")
+            app.git(root, "add", "--", label + ".txt")
+            app.git(root, *commit, "Record " + label)
+            names[label] = app.git(root, "rev-parse", "HEAD")
+        return root, names
+
+    def test_recorded_revisions_must_be_in_the_history_of_head(self):
+        with tempfile.TemporaryDirectory(prefix="tectonica-history-test-") as directory:
+            parent = Path(directory).resolve()
+            root, names = self.history(parent)
+            deltae = parent / "deltae"
+            deltae.mkdir()
+            layers = {"DeltaE": (deltae, "d" * 40)}
+
+            def record(*revisions):
+                rows = [{"work": "Spectrum", "revision": revision} for revision in revisions]
+                (deltae / "sources.json").write_text(json.dumps(rows), encoding="utf-8")
+                return release_run.recorded_spectrum_revisions(root, layers)
+
+            self.assertEqual(record(names["first"], names["second"]), sorted([names["first"], names["second"]]),
+                             "T_RELEASE_REVISIONS_IN_HISTORY")
+            with self.assertRaisesRegex(app.Refusal, "^RELEASE_SOURCE_REVISION: .* is not an ancestor of HEAD$",
+                                        msg="T_RELEASE_REVISION_OFF_HISTORY"):
+                record(names["side"])
+            with self.assertRaisesRegex(app.Refusal, "^RELEASE_SOURCE_REVISION: .* is not in this checkout$",
+                                        msg="T_RELEASE_REVISION_MISSING"):
+                record("e" * 40)
+
+    def test_stage_fetches_every_named_historical_commit(self):
+        with tempfile.TemporaryDirectory(prefix="tectonica-clone-test-") as directory:
+            parent = Path(directory).resolve()
+            root, names = self.history(parent)
+            snapshot = parent / "snapshot"
+            release_run.stage(root, snapshot, names["second"], {}, [names["first"], names["side"]])
+            for label in ("first", "side"):
+                try:
+                    body = app.git_bytes(snapshot, "cat-file", "blob", names[label] + ":" + label + ".txt")
+                except app.Refusal as error:
+                    self.fail("T_STAGE_NAMED_HISTORY: " + label + ": " + str(error))
+                self.assertEqual(body, label.encode("ascii") + b" blob\n", "T_STAGE_NAMED_HISTORY")
 
 
 class LaunchTests(unittest.TestCase):
