@@ -83,7 +83,11 @@ def rows(app, snapshot, df):
             groups = {}
             for world in dec["worlds"]:
                 groups.setdefault(oracle_visible(world, mode), []).append(world)
-            if {r["visible"]: tuple(r["worlds"]) for r in report["fibres"]} != {k:tuple(v) for k,v in groups.items()}:
+            rows = [(r["visible"], tuple(r["worlds"])) for r in report["fibres"]]
+            # One row per attained value: in a mapping a later row would hide an earlier false one.
+            if len({visible for visible, _ in rows}) != len(rows):
+                return False
+            if dict(rows) != {k:tuple(v) for k,v in groups.items()}:
                 return False
         return True
     def factorization():

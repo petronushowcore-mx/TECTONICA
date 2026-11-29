@@ -1,4 +1,4 @@
-"""Eleven in-memory model changes and controls for eight Double Fibre checks.
+"""Twelve in-memory model changes and controls for eight Double Fibre checks.
 
 A change counts as detected only when its first red check completed with a false
 verdict; a check that raised reached no verdict and is reported, not credited.
@@ -17,6 +17,7 @@ MUTATIONS = (
     ('declared_model_forgotten', 'V_RETAINS_D', 'double_fibre_stitch.py', 'return model, declaration["rows"][word]["observations"][mode]', 'return "forgotten-D", declaration["rows"][word]["observations"][mode]'),
     ('selector_ignored', 'SELECTOR_TARGET', 'double_fibre_stitch.py', 'return declaration["rows"][word][selector]', 'return declaration["rows"][word]["uninterrupted"]'),
     ('fibre_filter_lost', 'FIBRE_MEMBERSHIP', 'double_fibre_stitch.py', 'df.double_fibre(worlds, obs, y)', 'tuple(worlds)'),
+    ('fibre_row_shadowed', 'FIBRE_MEMBERSHIP', 'double_fibre_stitch.py', '"verdict": df.trichotomy(worlds, obs, value, y)} for y in attained]', '"verdict": df.trichotomy(worlds, obs, value, y)} for y in attained]; fibres = [dict(fibres[0], worlds=())] + fibres'),
     ('sufficiency_forced', 'FACTORIZATION', 'double_fibre_stitch.py', 'df.factors_through(worlds, obs, value)', 'True'),
     ('insufficient_rejected', 'TRICHOTOMY', 'double_fibre_stitch.py', 'df.trichotomy(worlds, obs, value, y)', '"reject"'),
     ('refinement_target_forgotten', 'LEAST_REFINEMENT', 'double_fibre_stitch.py', 'refined = df.least_refinement(obs, value)', 'refined = lambda world: (obs(world), 0)'),
@@ -26,7 +27,7 @@ MUTATIONS = (
 )
 
 
-EXPECTED_MUTATIONS = 11
+EXPECTED_MUTATIONS = 12
 
 
 def rename_equivalent(original, changed):
@@ -89,10 +90,10 @@ def main():
                         "anchor_count": count, "equivalence": equivalent, "checks": details})
         print(("PASS " if okay else "FAIL ") + label + " first=" + str(first)
               + (" (raised)" if errored else "") + " expected=" + marker)
-    okay = baseline_ok and len(reports) == 11 and all(row["ok"] for row in reports)
+    okay = baseline_ok and len(reports) == EXPECTED_MUTATIONS and all(row["ok"] for row in reports)
     print(json.dumps({"baseline": baseline, "baseline_ok": baseline_ok,
                       "mutations": reports, "ok": okay}, indent=2))
-    print("DOUBLE_FIBRE_BREAKS: " + ("PASS" if okay else "FAIL") + " (11 cases; 8 named checks)")
+    print("DOUBLE_FIBRE_BREAKS: " + ("PASS" if okay else "FAIL") + " (%d cases; 8 named checks)" % EXPECTED_MUTATIONS)
     return 0 if okay else 1
 
 
