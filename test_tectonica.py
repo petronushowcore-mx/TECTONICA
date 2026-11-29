@@ -185,7 +185,7 @@ class ReleaseReceiptTests(unittest.TestCase):
             child = subprocess.CompletedProcess([], 0, child_stdout, child_stderr)
             output = io.TextIOWrapper(io.BytesIO(), encoding="utf-8", newline="\n", write_through=True)
             errors = io.TextIOWrapper(io.BytesIO(), encoding="utf-8", newline="\n", write_through=True)
-            with patch.multiple(release_run, ROOT=root, checked_layers=lambda _: {},
+            with patch.multiple(release_run, ROOT=root, checked_layers=lambda _: {}, recorded_spectrum_revisions=lambda *_: [],
                                 require_clean_root=lambda _: None, git=lambda *_: "fixture-pin",
                                 stage=lambda *_: None, source_inventory=lambda *_: {}), \
                     patch.object(release_run.subprocess, "run", return_value=child), \
@@ -217,7 +217,7 @@ class ReleaseReceiptTests(unittest.TestCase):
                     raise PermissionError("fixture receipt denied")
                 return open_path(path, mode, *args, **kwargs)
 
-            with patch.multiple(release_run, ROOT=root, checked_layers=lambda _: {},
+            with patch.multiple(release_run, ROOT=root, checked_layers=lambda _: {}, recorded_spectrum_revisions=lambda *_: [],
                                 require_clean_root=lambda _: None, git=lambda *_: "fixture-pin",
                                 stage=lambda *_: None, source_inventory=lambda *_: {}), \
                     patch.object(release_run.subprocess, "run", return_value=child) as launch, \
@@ -266,7 +266,7 @@ class ReleaseReceiptTests(unittest.TestCase):
         """Run release_run.main with the staging steps replaced and Path.open given by opener."""
         output = io.TextIOWrapper(io.BytesIO(), encoding="utf-8", newline="\n", write_through=True)
         errors = io.TextIOWrapper(io.BytesIO(), encoding="utf-8", newline="\n", write_through=True)
-        with patch.multiple(release_run, ROOT=root, checked_layers=lambda _: {},
+        with patch.multiple(release_run, ROOT=root, checked_layers=lambda _: {}, recorded_spectrum_revisions=lambda *_: [],
                             require_clean_root=lambda _: None, git=lambda *_: "fixture-pin",
                             stage=lambda *_: None, source_inventory=lambda *_: {}), \
                 patch.object(release_run.subprocess, "run", return_value=child), \
@@ -296,7 +296,7 @@ class ReleaseReceiptTests(unittest.TestCase):
             "def opener(path, mode='r', *args, **kwargs):",
             "    handle = open_path(path, mode, *args, **kwargs)",
             "    return Killed(handle) if path.parent == receipt.parent and mode == 'xb' else handle",
-            "with patch.multiple(release_run, ROOT=receipt.parent / 'checkout', checked_layers=lambda _: {},",
+            "with patch.multiple(release_run, ROOT=receipt.parent / 'checkout', checked_layers=lambda _: {}, recorded_spectrum_revisions=lambda *_: [],",
             "                    require_clean_root=lambda _: None, git=lambda *_: 'fixture-pin',",
             "                    stage=lambda *_: None, source_inventory=lambda *_: {}), \\",
             "        patch.object(release_run.subprocess, 'run', return_value=child), \\",
@@ -346,7 +346,7 @@ class ReleaseReceiptTests(unittest.TestCase):
             stdout, stderr = io.BytesIO(), io.BytesIO()
             output = io.TextIOWrapper(stdout, encoding="utf-8", newline="\n", write_through=True)
             errors = io.TextIOWrapper(stderr, encoding="utf-8", newline="\n", write_through=True)
-            with patch.multiple(release_run, ROOT=root, checked_layers=lambda _: {},
+            with patch.multiple(release_run, ROOT=root, checked_layers=lambda _: {}, recorded_spectrum_revisions=lambda *_: [],
                                 require_clean_root=lambda _: None, git=lambda *_: "fixture-pin",
                                 stage=lambda *_: None, source_inventory=lambda *_: {}), \
                     patch.object(release_run.subprocess, "run", return_value=child), \
