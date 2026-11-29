@@ -1,7 +1,8 @@
 """Eleven in-memory model changes and controls for eight Double Fibre checks.
 
-A change counts as detected only when its first red check completed with a false
-verdict; a check that raised reached no verdict and is reported, not credited.
+A change counts as detected only when its first red check ended in a verdict: a
+false result, or the adapter's own refusal. A check that raised anything else
+reached no verdict; it is reported, not credited.
 """
 import ast
 import json
@@ -71,7 +72,9 @@ def main():
                 parsed = True
                 red = next((row for row in details if not row["ok"]), None)
                 first = None if red is None else red["name"]
-                errored = red is not None and "detail" in red
+                # The adapter refuses through tectonica.Refusal; any other exception is no verdict.
+                errored = (red is not None and "detail" in red
+                           and not red["detail"].startswith("Refusal: "))
                 if marker == "SURVIVE":
                     equivalent = rename_equivalent(original, changed)
             except Exception as error:
