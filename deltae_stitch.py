@@ -15,15 +15,27 @@ BASE = '8fdd50badcae0bf810ef9967a64a18a7127f8d83'
 FULL_COMMIT = re.compile(r'[0-9a-f]{40}|[0-9a-f]{64}')
 
 
+def source_rows(manifest, fields=('work', 'revision', 'file', 'path', 'sha256')):
+    """The Delta E source record, checked before any of its fields is used.
+
+    The record must be a list, and each row an object with a string value for each named field;
+    otherwise this refuses with ValueError, a record that is not a list named apart from a row.
+    """
+    if type(manifest) is not list:
+        raise ValueError('the Delta E source record is not a list of rows')
+    if any(type(row) is not dict or any(type(row.get(name)) is not str for name in fields) for row in manifest):
+        raise ValueError('the Delta E source record has a row without a string '
+                         + ', '.join(fields[:-1]) + ' and ' + fields[-1])
+    return manifest
+
+
 def spectrum_revisions(manifest):
     """The Spectrum commits that the Delta E source record names, sorted.
 
     Every row must be an object with a string work and revision, so a malformed record
     refuses here with ValueError before any revision is compared or sorted.
     """
-    if (type(manifest) is not list or any(type(row) is not dict or type(row.get('work')) is not str
-                                          or type(row.get('revision')) is not str for row in manifest)):
-        raise ValueError('the Delta E source record has a row without a string work and revision')
+    source_rows(manifest, ('work', 'revision'))
     return sorted({row['revision'] for row in manifest if row['work']=='Spectrum'})
 
 
@@ -63,6 +75,7 @@ def relative(text):
 
 
 def verify_sources(root, selected, manifest, historical_blob):
+    source_rows(manifest)
     layer=root/'layers/DeltaE/self_observation/test_sources'
     expected={p.relative_to(layer).as_posix() for p in layer.rglob('*') if p.is_file() and
               (p.suffix=='.py' or p.name=='emergence_certificate.json')}

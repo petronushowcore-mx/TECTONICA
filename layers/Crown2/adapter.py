@@ -68,7 +68,7 @@ class Evidence(NativeProjection):
 # by repository-relative path. The host separately verifies its repository pins.
 # A Delta E revision that changes a non-Markdown file under self_observation, outside its
 # __pycache__ directories, needs the new digest.
-PROFILE_SHA256 = "1d80ea9933b135efd631a42829506c5232e222a809e52c1007d516fcddd8724c"
+PROFILE_SHA256 = "02c98c3fe0f40ba9f1f7d4b9d2abd92bc0d56189d14bd6f96f27edea5f67ff6b"
 
 
 def _stage_native_profile(root: Path, destination: Path) -> None:

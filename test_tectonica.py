@@ -227,7 +227,7 @@ class ReleaseReceiptTests(unittest.TestCase):
                     patch.object(release_run.subprocess, "run", return_value=child) as launch, \
                     patch.object(Path, "open", refuse_receipt), \
                     redirect_stdout(output), redirect_stderr(errors):
-                self.assertEqual(release_run.main(["--receipt", str(receipt)]), 2)
+                self.assertEqual(release_run.main(["--receipt", str(receipt)]), 2, "T_RECEIPT_WRITE_REFUSED")
             launch.assert_called_once()
             self.assertEqual(stdout.getvalue(), child.stdout)
             self.assertEqual(stderr.getvalue(), child.stderr +
@@ -621,6 +621,30 @@ class DeltaESourceTests(unittest.TestCase):
             row = {"file": file, "path": path, "revision": revision,
                    "sha256": sha256(retained).hexdigest(), "work": "Spectrum"}
             deltae_stitch.verify_sources(root, {}, [row], lambda rev, name: blob if rev == revision else None)
+
+    def test_a_malformed_source_record_is_refused_by_name(self):
+        # Both direct commands send the decoded record to verify_sources; the release path sends it
+        # to spectrum_revisions. A record that is not a list, and a null row, refuse by name there.
+        import deltae_stitch
+        with tempfile.TemporaryDirectory(prefix="tectonica-deltae-shape-") as directory:
+            root = Path(directory)
+            (root / "layers/DeltaE/self_observation/test_sources").mkdir(parents=True)
+            calls = (lambda: deltae_stitch.verify_sources(root, {}, {}, lambda rev, name: None),
+                     lambda: deltae_stitch.verify_sources(root, {}, [None], lambda rev, name: None),
+                     lambda: deltae_stitch.spectrum_revisions({}))
+            got = []
+            for call in calls:
+                try:
+                    call()
+                    got.append("none")
+                except ValueError as error:
+                    got.append(str(error))
+                except Exception as error:
+                    got.append(type(error).__name__ + ": " + str(error))
+        self.assertEqual(got, ["the Delta E source record is not a list of rows",
+                               "the Delta E source record has a row without a string work, revision, file,"
+                               " path and sha256",
+                               "the Delta E source record is not a list of rows"], "T_DELTAE_SOURCE_RECORD_SHAPE")
 
     def test_row_naming_a_commit_that_holds_its_bytes_is_accepted(self):
         # The row passes; the single-row record then fails only its coverage.

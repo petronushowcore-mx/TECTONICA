@@ -566,8 +566,9 @@ scientific result, not an execution error. `test_person_stitch.py` checks the
 real pinned source buffer, exactly one verified read, changed bytes, a foreign
 module cache entry and refusal status. `break_person_stitch.py` makes twelve
 in-memory adapter changes, requires each expected marker to fail first with a
-completed false verdict, refuses a check that raised as an apparatus error, and
-covers all eight connection checks; run it with `python -B` and separately with
+completed false verdict, refuses a check that raised as an apparatus error,
+reports a refusal of the route class with another reason by its own class and
+reason, and covers all eight connection checks; run it with `python -B` and separately with
 `python -B -O`. The mutations preserve the pinned source files.
 
 

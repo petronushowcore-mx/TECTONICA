@@ -75,13 +75,14 @@ def run(data=None):
         print("BREAK %02d first_red=%s" % (number, expected))
     require(reached == set(order), "UNCOVERED_NAMED_CHECK")
     # A refusal of the route class with another reason is no verdict on COMPLETE_PATH: it is
-    # reported as a raised check, never credited as the detection a lost route guard gives.
+    # reported as a raised check, by its own class and reason, never credited as the detection
+    # a lost route guard gives, and never replaced by another error.
     require(source.count('raise Refusal("COMPLETE_SELECTED_ROUTE")') == 1, "FOREIGN_REFUSAL_ANCHOR")
     with patch.object(app, "person_adapter", evaluate(source.replace(
             'raise Refusal("COMPLETE_SELECTED_ROUTE")', 'raise Refusal("ANOTHER_REASON")'))):
         foreign = [r for r in app.rows(data) if not r["ok"]]
     require(bool(foreign) and foreign[0]["name"] == "COMPLETE_PATH"
-            and foreign[0]["detail"] != "predicate was not true", "FOREIGN_REFUSAL_CREDITED")
+            and foreign[0]["detail"] == "Refusal: ANOTHER_REASON", "FOREIGN_REFUSAL_CREDITED")
     # Equivalent changes survive; a correct negative verdict still computes.
     with patch.object(app, "person_adapter", evaluate(source.replace(
             "person.Window(w.cost, w.span)", "person.Window(w.cost + 0, w.span)"))):

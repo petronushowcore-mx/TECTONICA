@@ -44,7 +44,9 @@ included, is refused before any source check. An exit code of zero in the receip
 The launcher output includes absolute paths under the temporary checkout, so
 the stream hashes identify the bytes of that one launch and differ between two
 honest launches; compare repeated launches by their source hashes, layer
-bindings and exit status. The receipt is written to a new file with a short
+bindings and exit status, and by both streams after the temporary checkout
+path is replaced by one placeholder: an honest repeat then leaves no
+difference, so a changed reported result shows there. The receipt is written to a new file with a short
 random name beside it, drawn again when it would equal the receipt's own
 name in any letter case, and published with a hard link, which never replaces an
 existing file, so the receipt path holds either nothing or a complete receipt.
