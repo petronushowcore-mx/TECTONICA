@@ -334,7 +334,7 @@ git 2.43). Python dependencies are standard-library only.
 Clone the release tag on `main` with its submodules and run the launcher directly:
 
 ```text
-git -c core.autocrlf=false clone --recurse-submodules --branch v00.13.01 https://github.com/petronushowcore-mx/TECTONICA.git
+git -c core.autocrlf=false clone --recurse-submodules --branch v00.13.02 https://github.com/petronushowcore-mx/TECTONICA.git
 cd TECTONICA
 python -B tectonica.py --check-only
 python -B tectonica.py
@@ -354,9 +354,9 @@ Once the dependencies are present, the launcher does not fetch or update them.
 Missing promised objects are refused without retrieval.
 Run only trusted checkouts: their Python code is executed.
 
-The published Spectrum base also has a source archive, `TECTONICA-source-<date>.zip`.
+The release page also offers a source archive, `TECTONICA-source-<date>.zip`.
 It is the signed record of the release bytes: the files of the release commit
-and the selected source files of the seven pinned dependencies, without Git
+and the selected source files of the eleven pinned dependencies, without Git
 metadata. `PACKAGE-PROVENANCE.json` beside it lists every file and every
 exclusion. The launcher verifies its bindings through Git, so in an extracted
 archive both `--check-only` and the launch refuse with status 2: outside any
@@ -520,6 +520,7 @@ again at `01`. Delta E runs as its own launcher child, and the Crown 2 observer
 executes finite correspondences to the three Crown 2 works, listed in
 `layers/Crown2/composition.py`. The four new works are combined into this one release, so the
 middle number moves from `09` to `13` and no release carries `10`, `11` or `12`.
+v00.13.02 keeps those thirteen works, so only its last number grows.
 Source bindings and launcher children
 are counted separately above. The last number grows with
 every release while that count stays the same, including releases that move a

@@ -6,6 +6,23 @@ executes. The last number grows with every release while that count stays the
 same, including releases that move a pinned commit, and starts again at `01`
 when the count changes.
 
+## v00.13.02
+
+This release keeps the composition, the launcher and every pinned commit of
+v00.13.01: thirteen works, thirteen source bindings and eleven launcher
+children.
+
+- The cover image `assets/layers.webp` is smaller: 10,416,164 bytes instead of
+  26,737,728. Every third frame is kept and stored losslessly; each kept frame
+  carries the summed duration of the frames it stands for, so the animation
+  still runs four seconds and loops. The frame rate falls from about 77 to
+  about 26 frames per second.
+- The source-archive paragraph of the README describes the archive of this
+  release: the files of the release commit and the selected source files of
+  the eleven pinned dependencies. The v00.13.01 paragraph described the archive
+  of the base release v00.09.02, with its seven dependencies.
+- The clone commands name `v00.13.02`.
+
 ## v00.13.01
 
 This release adds Delta E, the Crown 2 observer with its three source works

@@ -8,7 +8,7 @@ works. The host reads the original Spectrum module from commit
 clone of this repository is sufficient.
 
 ```sh
-git -c core.autocrlf=false clone --recurse-submodules --branch v00.13.01 https://github.com/petronushowcore-mx/TECTONICA.git
+git -c core.autocrlf=false clone --recurse-submodules --branch v00.13.02 https://github.com/petronushowcore-mx/TECTONICA.git
 cd TECTONICA
 python -B tectonica.py --check-only
 python -B tectonica.py
